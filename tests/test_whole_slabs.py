@@ -72,7 +72,7 @@ class WholeSlabTests(unittest.TestCase):
             self.assertTrue(validate_slab_payload(broken),case)
 
     def test_thin_hole_edge_moves_only_source_bound_riser_to_the_other_side(self):
-        config=decisions(system(assembly_mode='whole_uniform_thickness',
+        config=decisions(system(assembly_mode='whole_uniform_thickness', boundary_control='bottom',
             zones=[zone(footprint=footprint(0,0,5000,8000),top_z_mm=-600)],
             openings=[{'id':'near-step-shaft','source_entity_ids':['opening'],
                        'footprint':footprint(4500,2500,400,1000),'applies_to_system_id':'floor'}],
@@ -128,7 +128,7 @@ class WholeSlabTests(unittest.TestCase):
 
     @unittest.skipUnless(os.environ.get('DWG_RUN_NATIVE_TESTS')=='1','Installed SketchUp native integration')
     def test_actual_native_local_side_change_preserves_nearby_opening(self):
-        config=decisions(system(assembly_mode='whole_uniform_thickness',
+        config=decisions(system(assembly_mode='whole_uniform_thickness', boundary_control='bottom',
             zones=[zone(footprint=footprint(0,0,5000,8000),top_z_mm=-600)],
             openings=[{'id':'shaft','source_entity_ids':['opening'],'footprint':footprint(4500,2500,400,1000),
                        'applies_to_system_id':'floor'}],

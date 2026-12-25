@@ -1,0 +1,11 @@
+{
+  "mode": "native_t_jamb",
+  "anchor_cap_source_entity_id": "A-cap",
+  "opposed_face_source_entity_id": "T-face",
+  "anchor_side_source_entity_ids": [
+    "A-bottom",
+    "A-top"
+  ],
+  "tolerance_mm": 0.5,
+  "reason": "independent complete raw native closed anchor and actual long T face; not human approval"
+}

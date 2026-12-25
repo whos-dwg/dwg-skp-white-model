@@ -18,6 +18,8 @@ def fixture(tmp_path,stepped=True):
 def observation(p):
     o=deepcopy(p['source']['sync_model']);o['observed_at_utc']=(datetime.now(timezone.utc)+timedelta(milliseconds=1)).isoformat();return o
 
+@pytest.mark.integration
+@pytest.mark.sketchup_ruby
 @pytest.mark.parametrize('change',['resize','hole','delete'])
 def test_whole_floor_changes_commit_one_native_transaction(tmp_path,change):
     c=fixture(tmp_path);rows=deepcopy(c['raw']['entities'])
@@ -29,12 +31,16 @@ def test_whole_floor_changes_commit_one_native_transaction(tmp_path,change):
     assert result['accepted'],result
     assert result['operations']==['start','commit']and result['receipt']['verified']
 
+@pytest.mark.integration
+@pytest.mark.sketchup_ruby
 def test_slab_mesh_failure_aborts_every_change(tmp_path):
     c=fixture(tmp_path);rows=deepcopy(c['raw']['entities']);rows[-3]=rectangle('F1',-1000,-1000,8000,5000)
     p=build_model_sync_plan(c['doc'],native(c,rows),c['inspection'])
     result=run_local(tmp_path,c['live'],None,plan=p,current_cad_model=observation(p),inject_face_failure=True)
     assert not result['accepted']and result['operations']==['start','abort'],result
 
+@pytest.mark.integration
+@pytest.mark.sketchup_ruby
 def test_floor_scope_cannot_be_smuggled_into_local_action(tmp_path):
     c=fixture(tmp_path);rows=deepcopy(c['raw']['entities']);rows[-3]=rectangle('F1',-1000,-1000,8000,5000)
     p=build_model_sync_plan(c['doc'],native(c,rows),c['inspection']);p['action']='replace_from_cad';p=seal_live_repair_plan(p)

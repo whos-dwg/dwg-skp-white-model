@@ -12,6 +12,9 @@ work/
 jobs/
 outputs/
 skills/dwg-layered-skp/scripts/.deps/
+skills/dwg-layered-skp/scripts/runtime/
+skills/dwg-layered-skp/scripts/runtime-manifest.json
+skills/dwg-skp-sync/scripts/core-dependency.json
 # Keep per-project sources, overrides and native files outside this repository.
 config/profiles/
 *.dwg

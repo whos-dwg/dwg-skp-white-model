@@ -1,5 +1,29 @@
 # 同步資料契約
 
+## 動作前路徑判斷
+
+兩個正式入口均提供 `preflight <job>`；日常先前檢，通過後才要求選取。例：
+
+```powershell
+python scripts/dwg_skp_sync.py preflight D:/Models/job-001 --task geometry-sync --scope selection
+python scripts/dwg_skp_sync.py preflight D:/Models/job-001 --task repair-missing --source-entity-id source-bound-material-id
+python scripts/dwg_to_skp.py preflight D:/Models/job-001 --task intent-revision
+```
+
+`geometry-sync` 比對同意圖的 CAD 幾何；`repair-missing` 先從既有 `source-report` 取得本次來源 ID，以可重複的 `--source-entity-id` 明示已採用配方材料範圍，缺 ID 時不要求真人選取，未採用來源直接轉修訂。參考改實體、新增採用或改用途均屬 `intent-revision`，回 `revise_review_approve`，不用先選 CAD，也不生成 live plan。正式 `plan --action add_missing` 同樣攜帶這些 ID；重 plan 前另核實際選取與明示範圍及已核定實體材料一致。 判讀修訂的既有可執行入口為初建 skill 的 `scripts/dwg_to_skp.py revise <job> --to <新job> --decisions-patch <來源／版本綁定修改.json>`，再 `review <新job>`、展示當版預覽並取得該 review 的真人核定；不覆寫原 job 或轉移舊核定。
+
+預設用隨包 `ReadCadContext2026.ps1` 讀當前主文件的原生命名路徑、`BLOCKEDITOR`、`REFEDITNAME`、`ActiveSpace`、`CMDACTIVE`；不 SendCommand、不取頂點、不清 Pickfirst、不退出編輯。任務已知要操作放置圖塊或巢狀定義時，先帶 `--cad-scope placed-block|nested-definition`，前檢直接列出缺完整 instance_path／世界變換，不請真人選取。BEDIT 即使 ActiveSpace=1 也拒絕。未知欄位回需實讀哪些證據，不當成 false。通過支援路線後，局部 plan 才讀完整選取及每個 handle 的原生 owner；目前僅接受 owner=`*Model_Space` 的原生非 INSERT 物件（其世界實例路徑為空、owner 到世界為 identity）。定義 handle、重複 owner、INSERT 或巢狀實例缺完整世界變換時拒絕；handle 唯一與 WCS bbox 都不足。這是明示支援限制，沒有新增巢狀圖塊同步模式；可走正式來源 revise/review，不請真人重選相同無效路徑。
+
+SKP 沿用 health 與新增窄 `inspect_white_model_context`，只讀 `model.guid/path/modified`、來源根既有綁定／完整 world_transform 與來源葉件編輯狀態；不遍歷 mesh。缺此能力回具體缺項及相容更新下一步；前檢不安裝或重啟。30 秒內 CAD／SKP／health 證據均需具時區。只有 `plan_allowed=true` 才取 Pickfirst；`--scope auto` 回可用範圍，真正空／非空選取後仍檢查相應能力，不擅自換模式。
+
+`--current <明示指標> --scheme <方案> --intent <意圖>` 重用 G1 select-base，實際開啟模型綁定優先於 registry 較新版本。沒有指標仍核指定 job 的實際核定／來源／意圖，不掃歷史。舊案缺完整綁定、編輯或 owner 證據時明示缺項，既有歷史核定不自動改寫。
+
+已命名但 modified=true 的模型可留在當前已綁 live 路徑，不代表允許覆寫／換模。未儲存模型不自動另開磁碟副本。`--scope saved-copy --confirmed-base <明確確認的基底檔>` 只在目前實讀模型 modified=false、path 與確認基底相同、來源／意圖及既有 delivery QA／檔案 SHA 相符時，提示另版 revise/review；本前檢不複製、開檔、生成或授權修訂。不同 GUID/path 或未儲存修改不能由舊磁碟交付代替。
+
+已有正式實讀資料可用 `--cad-context-json`、`--skp-context-json`、`--bridge-health-json` 輸入；都是觀察，並非核定或收據。CAD context 格式：`observed_at_utc`、`document.path`、`context.{block_editor,refedit_name,active_space_code,command_active}`；選取後的 owner 讀取另有 `placement_read=true` 與完整 `placements:[{handle,owner_block,owner_id}]`。SKP 使用既有 snapshot 欄位加 `source_leaf_edit_open`；health 增 `observed_at_utc`。缺 owner 時正式 plan 才用相同窄 adapter 讀 owner，不讀新幾何。所有檔案必須來自實際讀取，不能手填或改時間冒充。
+
+正式 `plan`（含共用 live 入口）會當次重做任務／編輯／來源綁定及能力前檢；`apply` 仍需另一份更新 Pickfirst／完整 CAD、當前 CAD 編輯／owner、實際 SKP 幾何與決策漂移檢查，再單 Undo。計畫來源另綁定本次 CAD context 的 observed_at_utc；apply context 必須嚴格晚於該時間與既有 sync_selection／sync_model 觀察時間的最大值。仍在30秒內的 plan 前 context 也拒絕重放。前檢不替代這些 guards，也不構成套用、核定或原生 QA。
+
 ## 共用核心與入口
 
 唯一權威原始碼為 `src/dwg_semantic`。`tools/package_skill.py` 發布到 `dwg-layered-skp/scripts/runtime/dwg_semantic`；`dwg-skp-sync` 僅攜帶入口、相依清單與同步文件。新 `dwg_semantic.sync` CLI 呼叫 `live_workflow`，舊 `pipeline.live_repair_*` 是同一函式的相容匯入。幾何規劃、live CAD、牆系、SketchUp client 與世界座標讀回橋接均共用，不另寫幾何求解器。
@@ -10,13 +34,39 @@
 
 ## 已發布輸入／輸出
 
+### 大型請求與相容邊界
+
+橋接器與 Python client 沿用 UTF-8 JSON-lines、協定 2.0 及完整原計畫，不壓縮、不刪來源或網格證據。
+橋接器以 `health.max_request_bytes` 公告每個請求的上限，目前為 128 MiB（134,217,728 bytes）；
+client 取公告值與本機 128 MiB 的較小值，在建立該操作連線前檢查完整序列化大小。
+舊橋接器未公告時仍按原 32 MiB 判斷，小請求保持相容，大請求須先安排已授權的橋接維護，
+不自行安裝、重啟或重送 apply。回應上限仍為原 32 MiB。
+
+接收端超限在 JSON 解析與模型操作前拒絕，錯誤列出已收到 bytes、上限及階段。
+若尚未取得 request ID，client 仍以識別不符拒絕，但會附上未採認的遠端錯誤供定位；
+這不會把 nil／錯誤 ID 或錯誤回應當成成功。來源新鮮度、plan seal、完整來源／目標漂移與刪除、
+資格及單次交易／回讀契約保持。版本或 runtime 身分變動後仍須正常重規劃；是否需新模型基準由原資格契約判定。
+
+### 等待與結果未確認
+
+正常 public apply 的通訊預設最多300秒；health及其他讀取預設15秒，連線與送出各最多15秒，
+且都包含在各請求從連線開始的同一截止時間內。分段回應不會重設截止時間。
+Python connection 的明示 `timeout` 為有限正秒數，覆蓋該呼叫的總通訊時間；在 public apply 傳入時同樣用於其 health 與 apply，
+連線／送出的15秒上限仍保留。JSON序列化及本地前檢不計入通訊等待；不放寬來源新鮮度或其他guards。
+
+失敗診斷包含 method、request_id、phase及 transmission。connect失敗代表該請求未送出；
+sendall失敗可能已部分送出，receive失敗代表完整請求已送出，均不能據此判定模型沒變。
+apply送出後若逾時、斷線、回應損壞／超限或識別不符，結果未確認，保留session並先讀真實狀態，不能自動重送或要求重啟。
+正常workflow只在取得匹配ID且schema／plan SHA／action／status／verified均符合的收據後保存收據與發布索引；
+不從snapshot合成原生收據。原生成功後索引或收據落盤失敗的既有診斷與不重送契約維持。
+
 | 資料 | 權威與檢查 |
 |---|---|
 | 既有 `job/document.json` | immutable base；`intake.source_path/source_sha256/units/scale_to_mm/dependencies` 與模型根一致；每次plan/apply重新核對來源及參照檔案實際SHA256 |
 | CAD Pickfirst JSON | 真實 `success/status/document/selection_source/selection_count/returned_count/truncated/context/objects/observed_at_utc`；完整物件handle、索引、圖層、原生geometry與WCS bbox；30秒新鮮度；不過濾原始快照 |
 | `cad-wall-system-scope-v1` | 本次真實確認的user_scope_quote、wall_layer、preserve_openings、每個handle的roles及opening配對；詳見同步流程 |
 | `dwg-skp-live-snapshot-v1` | 橋接器從目前模型實讀GUID/path、root payload／座標、容器、目標與非目標實體、受保護樓板及mesh簽章；一般模式只輸出局部完整網格 |
-| `dwg-skp-live-repair-plan-v1` | 既有同一schema；model/source/targets/create/write_policy、canonical_body_json與plan_sha256全部綁定；不寫模型，不代表已套用 |
+| `dwg-skp-live-repair-plan-v1` | 計畫本文涵蓋 model、source、targets、create、write_policy。發布與套用使用[單份 v2 信封](sync-contracts.md)，以 plan_sha256 綁定 body_json。 |
 | `source.live_cad_revision` | 新CAD輪廓的獨立覆寫，含原生快照、幾何簽章、來源與被替換來源關係；不把新handle插入舊正規化document |
 | `source.sync_selection` | 新同步入口的選取觀察證據；geometry_signature及完整selection_snapshot都納入plan雜湊；所有CAD驅動動作在套用前重讀完整選取，live revision另加原生幾何驗證 |
 | `dwg-skp-local-query-v1` | 由同一CAD幾何核心產生世界XY範圍、完整來源識別碼、顯式目標與選取策略；橋接器以實際來源匹配、完整牆系、舊目標外框擴大查詢，不採最近距離猜測 |
@@ -48,6 +98,11 @@ plan/apply不可把已錄製快照視為當前新鮮選取。核對雜湊只證�
 無差異計畫status=up_to_date、targets/create均空，通過新鮮度與漂移檢查後回傳unchanged，不開交易、不新增Undo。未變構件不作metadata刷新；變更構件保存model_sync_source_state作下一次來源基線。原intake與來源檔案雜湊不被改寫。來源檔、新門窗缺淨空及樓板語意邊界仍見整模流程。
 
 整模發布另需 `slab_sync_version: 1.0`。樓板在讀取時保留於 protected_entities，但只有 synchronize_model 的完整計畫可將來源綁定的板列為目標。`model_sync_slab_state` 保存可重建的原始來源設定與本次來源基線；孔洞／降板實際材料仍由模型面網格驗證。頂板更新後的實際候選板底供牆柱收高，兩者共用一筆交易。局部修補的分類範圍維持不含樓板。
+
+正常初建的板件 category 保持 `slab`，父容器依原 writer 的 `slab_role` 分為 `floor_slab`／`overhead_slab`。
+更新這類既有板時保留實讀父 ID；橋接器須確認同一來源模型根／manifest、根下的實際父容器、唯一原板目標、
+相同板角色與系統，以及新舊來源綁定，才接受該角色容器。名稱相似、錯層、外來父、缺來源或偽造總成均不取得資格。
+一般同類容器與原專屬總成契約保持；父身分／漂移、鎖定與mesh檢查仍在交易開始前，回讀再核原父內的實際葉件。
 
 ## 持久索引的後續掛鉤
 

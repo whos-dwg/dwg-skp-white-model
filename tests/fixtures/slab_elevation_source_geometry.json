@@ -1,0 +1,3920 @@
+{
+  "description": "Offline source geometry from immutable B intake and accepted31 W DB, with no observation timestamps, native model proof, approval or result. Tests re-identify this data to an isolated synthetic source and generate every B/local/whole contract with the current producer. This is not a live/fresh CAD observation.",
+  "original_source_path": "fixtures/synthetic/slab_elevation/source.dwg",
+  "original_source_sha256": "750db223a091e94ab9538649072b3a63f335cd2b3749e35875fef54730036161",
+  "B_document": {
+    "schema": "dwg-native-extract-v3",
+    "database": {
+      "filename": "fixtures/synthetic/slab_elevation/source.dwg",
+      "insertion_units": "Millimeters",
+      "insunits": 4
+    },
+    "layers": [
+      {
+        "name": "0",
+        "handle": "54",
+        "is_off": false,
+        "is_frozen": false,
+        "is_locked": false,
+        "is_plottable": true
+      },
+      {
+        "name": "A-WALL-S",
+        "handle": "78",
+        "is_off": false,
+        "is_frozen": false,
+        "is_locked": false,
+        "is_plottable": true
+      },
+      {
+        "name": "A-DOOR-PLAN",
+        "handle": "79",
+        "is_off": false,
+        "is_frozen": false,
+        "is_locked": false,
+        "is_plottable": true
+      },
+      {
+        "name": "A-WINDOW-PLAN",
+        "handle": "7A",
+        "is_off": false,
+        "is_frozen": false,
+        "is_locked": false,
+        "is_plottable": true
+      },
+      {
+        "name": "S-COLUMN",
+        "handle": "7B",
+        "is_off": false,
+        "is_frozen": false,
+        "is_locked": false,
+        "is_plottable": true
+      },
+      {
+        "name": "A-CURTAIN",
+        "handle": "7C",
+        "is_off": false,
+        "is_frozen": false,
+        "is_locked": false,
+        "is_plottable": true
+      },
+      {
+        "name": "A-METAL-TRIM",
+        "handle": "7D",
+        "is_off": false,
+        "is_frozen": false,
+        "is_locked": false,
+        "is_plottable": true
+      },
+      {
+        "name": "A-FLOOR-BOUNDARY",
+        "handle": "7E",
+        "is_off": false,
+        "is_frozen": false,
+        "is_locked": false,
+        "is_plottable": true
+      },
+      {
+        "name": "A-ROOF-BOUNDARY",
+        "handle": "7F",
+        "is_off": false,
+        "is_frozen": false,
+        "is_locked": false,
+        "is_plottable": true
+      },
+      {
+        "name": "A-SLAB-OPENING",
+        "handle": "80",
+        "is_off": false,
+        "is_frozen": false,
+        "is_locked": false,
+        "is_plottable": true
+      },
+      {
+        "name": "A-LEVEL-NOTE",
+        "handle": "81",
+        "is_off": false,
+        "is_frozen": false,
+        "is_locked": false,
+        "is_plottable": true
+      }
+    ],
+    "blocks": [
+      {
+        "name": "*Model_Space",
+        "handle": "70",
+        "is_xref": false,
+        "path": null,
+        "xref_status": null
+      },
+      {
+        "name": "*Paper_Space",
+        "handle": "6C",
+        "is_xref": false,
+        "path": null,
+        "xref_status": null
+      },
+      {
+        "name": "*Paper_Space0",
+        "handle": "74",
+        "is_xref": false,
+        "path": null,
+        "xref_status": null
+      },
+      {
+        "name": "C_L3_CORE",
+        "handle": "90",
+        "is_xref": false,
+        "path": null,
+        "xref_status": null
+      },
+      {
+        "name": "B_L3_WRAP",
+        "handle": "94",
+        "is_xref": false,
+        "path": null,
+        "xref_status": null
+      }
+    ],
+    "entities": [
+      {
+        "type": "LWPOLYLINE",
+        "handle": "82",
+        "source_handle": "82",
+        "owner_block": "*Model_Space",
+        "root_space": "*Model_Space",
+        "layer": "A-WALL-S",
+        "original_layer": "A-WALL-S",
+        "effective_layer": "A-WALL-S",
+        "block_layer": null,
+        "instance_path": "",
+        "source_file": "fixtures/synthetic/slab_elevation/source.dwg",
+        "local_extents": {
+          "min": {
+            "x": 3600,
+            "y": 5600,
+            "z": 0
+          },
+          "max": {
+            "x": 6820,
+            "y": 5860,
+            "z": 0
+          }
+        },
+        "world_extents": {
+          "min": {
+            "x": 3600,
+            "y": 5600,
+            "z": 0
+          },
+          "max": {
+            "x": 6820,
+            "y": 5860,
+            "z": 0
+          }
+        },
+        "closed": true,
+        "vertices": [
+          {
+            "x": 3600,
+            "y": 5600,
+            "z": 0
+          },
+          {
+            "x": 6820,
+            "y": 5600,
+            "z": 0
+          },
+          {
+            "x": 6820,
+            "y": 5860,
+            "z": 0
+          },
+          {
+            "x": 3600,
+            "y": 5860,
+            "z": 0
+          }
+        ],
+        "vertices_world": [
+          {
+            "x": 3600,
+            "y": 5600,
+            "z": 0
+          },
+          {
+            "x": 6820,
+            "y": 5600,
+            "z": 0
+          },
+          {
+            "x": 6820,
+            "y": 5860,
+            "z": 0
+          },
+          {
+            "x": 3600,
+            "y": 5860,
+            "z": 0
+          }
+        ],
+        "bulges": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "area": 837200,
+        "area_world": 837200,
+        "source_id": "750db223a091e94a",
+        "entity_id": "750db223a091e94a::82",
+        "source_handles": [
+          "82"
+        ],
+        "source_layers": [
+          "A-WALL-S"
+        ]
+      },
+      {
+        "type": "LWPOLYLINE",
+        "handle": "83",
+        "source_handle": "83",
+        "owner_block": "*Model_Space",
+        "root_space": "*Model_Space",
+        "layer": "A-WALL-S",
+        "original_layer": "A-WALL-S",
+        "effective_layer": "A-WALL-S",
+        "block_layer": null,
+        "instance_path": "",
+        "source_file": "fixtures/synthetic/slab_elevation/source.dwg",
+        "local_extents": {
+          "min": {
+            "x": 7160,
+            "y": 5600,
+            "z": 0
+          },
+          "max": {
+            "x": 12840,
+            "y": 5860,
+            "z": 0
+          }
+        },
+        "world_extents": {
+          "min": {
+            "x": 7160,
+            "y": 5600,
+            "z": 0
+          },
+          "max": {
+            "x": 12840,
+            "y": 5860,
+            "z": 0
+          }
+        },
+        "closed": true,
+        "vertices": [
+          {
+            "x": 7160,
+            "y": 5600,
+            "z": 0
+          },
+          {
+            "x": 12840,
+            "y": 5600,
+            "z": 0
+          },
+          {
+            "x": 12840,
+            "y": 5860,
+            "z": 0
+          },
+          {
+            "x": 7160,
+            "y": 5860,
+            "z": 0
+          }
+        ],
+        "vertices_world": [
+          {
+            "x": 7160,
+            "y": 5600,
+            "z": 0
+          },
+          {
+            "x": 12840,
+            "y": 5600,
+            "z": 0
+          },
+          {
+            "x": 12840,
+            "y": 5860,
+            "z": 0
+          },
+          {
+            "x": 7160,
+            "y": 5860,
+            "z": 0
+          }
+        ],
+        "bulges": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "area": 1476800,
+        "area_world": 1476800,
+        "source_id": "750db223a091e94a",
+        "entity_id": "750db223a091e94a::83",
+        "source_handles": [
+          "83"
+        ],
+        "source_layers": [
+          "A-WALL-S"
+        ]
+      },
+      {
+        "type": "LWPOLYLINE",
+        "handle": "84",
+        "source_handle": "84",
+        "owner_block": "*Model_Space",
+        "root_space": "*Model_Space",
+        "layer": "A-WALL-S",
+        "original_layer": "A-WALL-S",
+        "effective_layer": "A-WALL-S",
+        "block_layer": null,
+        "instance_path": "",
+        "source_file": "fixtures/synthetic/slab_elevation/source.dwg",
+        "local_extents": {
+          "min": {
+            "x": 11780,
+            "y": 5860,
+            "z": 0
+          },
+          "max": {
+            "x": 12040,
+            "y": 11380,
+            "z": 0
+          }
+        },
+        "world_extents": {
+          "min": {
+            "x": 11780,
+            "y": 5860,
+            "z": 0
+          },
+          "max": {
+            "x": 12040,
+            "y": 11380,
+            "z": 0
+          }
+        },
+        "closed": true,
+        "vertices": [
+          {
+            "x": 11780,
+            "y": 5860,
+            "z": 0
+          },
+          {
+            "x": 12040,
+            "y": 5860,
+            "z": 0
+          },
+          {
+            "x": 12040,
+            "y": 11380,
+            "z": 0
+          },
+          {
+            "x": 11780,
+            "y": 11380,
+            "z": 0
+          }
+        ],
+        "vertices_world": [
+          {
+            "x": 11780,
+            "y": 5860,
+            "z": 0
+          },
+          {
+            "x": 12040,
+            "y": 5860,
+            "z": 0
+          },
+          {
+            "x": 12040,
+            "y": 11380,
+            "z": 0
+          },
+          {
+            "x": 11780,
+            "y": 11380,
+            "z": 0
+          }
+        ],
+        "bulges": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "area": 1435200,
+        "area_world": 1435200,
+        "source_id": "750db223a091e94a",
+        "entity_id": "750db223a091e94a::84",
+        "source_handles": [
+          "84"
+        ],
+        "source_layers": [
+          "A-WALL-S"
+        ]
+      },
+      {
+        "type": "LWPOLYLINE",
+        "handle": "85",
+        "source_handle": "85",
+        "owner_block": "*Model_Space",
+        "root_space": "*Model_Space",
+        "layer": "A-WALL-S",
+        "original_layer": "A-WALL-S",
+        "effective_layer": "A-WALL-S",
+        "block_layer": null,
+        "instance_path": "",
+        "source_file": "fixtures/synthetic/slab_elevation/source.dwg",
+        "local_extents": {
+          "min": {
+            "x": 19100,
+            "y": 6250,
+            "z": 0
+          },
+          "max": {
+            "x": 22280,
+            "y": 6510,
+            "z": 0
+          }
+        },
+        "world_extents": {
+          "min": {
+            "x": 19100,
+            "y": 6250,
+            "z": 0
+          },
+          "max": {
+            "x": 22280,
+            "y": 6510,
+            "z": 0
+          }
+        },
+        "closed": true,
+        "vertices": [
+          {
+            "x": 19100,
+            "y": 6250,
+            "z": 0
+          },
+          {
+            "x": 22280,
+            "y": 6250,
+            "z": 0
+          },
+          {
+            "x": 22280,
+            "y": 6510,
+            "z": 0
+          },
+          {
+            "x": 19100,
+            "y": 6510,
+            "z": 0
+          }
+        ],
+        "vertices_world": [
+          {
+            "x": 19100,
+            "y": 6250,
+            "z": 0
+          },
+          {
+            "x": 22280,
+            "y": 6250,
+            "z": 0
+          },
+          {
+            "x": 22280,
+            "y": 6510,
+            "z": 0
+          },
+          {
+            "x": 19100,
+            "y": 6510,
+            "z": 0
+          }
+        ],
+        "bulges": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "area": 826800,
+        "area_world": 826800,
+        "source_id": "750db223a091e94a",
+        "entity_id": "750db223a091e94a::85",
+        "source_handles": [
+          "85"
+        ],
+        "source_layers": [
+          "A-WALL-S"
+        ]
+      },
+      {
+        "type": "LWPOLYLINE",
+        "handle": "86",
+        "source_handle": "86",
+        "owner_block": "*Model_Space",
+        "root_space": "*Model_Space",
+        "layer": "A-DOOR-PLAN",
+        "original_layer": "A-DOOR-PLAN",
+        "effective_layer": "A-DOOR-PLAN",
+        "block_layer": null,
+        "instance_path": "",
+        "source_file": "fixtures/synthetic/slab_elevation/source.dwg",
+        "local_extents": {
+          "min": {
+            "x": 4640,
+            "y": 5500,
+            "z": 0
+          },
+          "max": {
+            "x": 5620,
+            "y": 5960,
+            "z": 0
+          }
+        },
+        "world_extents": {
+          "min": {
+            "x": 4640,
+            "y": 5500,
+            "z": 0
+          },
+          "max": {
+            "x": 5620,
+            "y": 5960,
+            "z": 0
+          }
+        },
+        "closed": true,
+        "vertices": [
+          {
+            "x": 4640,
+            "y": 5500,
+            "z": 0
+          },
+          {
+            "x": 5620,
+            "y": 5500,
+            "z": 0
+          },
+          {
+            "x": 5620,
+            "y": 5960,
+            "z": 0
+          },
+          {
+            "x": 4640,
+            "y": 5960,
+            "z": 0
+          }
+        ],
+        "vertices_world": [
+          {
+            "x": 4640,
+            "y": 5500,
+            "z": 0
+          },
+          {
+            "x": 5620,
+            "y": 5500,
+            "z": 0
+          },
+          {
+            "x": 5620,
+            "y": 5960,
+            "z": 0
+          },
+          {
+            "x": 4640,
+            "y": 5960,
+            "z": 0
+          }
+        ],
+        "bulges": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "area": 450800,
+        "area_world": 450800,
+        "source_id": "750db223a091e94a",
+        "entity_id": "750db223a091e94a::86",
+        "source_handles": [
+          "86"
+        ],
+        "source_layers": [
+          "A-DOOR-PLAN"
+        ]
+      },
+      {
+        "type": "LWPOLYLINE",
+        "handle": "87",
+        "source_handle": "87",
+        "owner_block": "*Model_Space",
+        "root_space": "*Model_Space",
+        "layer": "A-WINDOW-PLAN",
+        "original_layer": "A-WINDOW-PLAN",
+        "effective_layer": "A-WINDOW-PLAN",
+        "block_layer": null,
+        "instance_path": "",
+        "source_file": "fixtures/synthetic/slab_elevation/source.dwg",
+        "local_extents": {
+          "min": {
+            "x": 9250,
+            "y": 5500,
+            "z": 0
+          },
+          "max": {
+            "x": 10570,
+            "y": 5960,
+            "z": 0
+          }
+        },
+        "world_extents": {
+          "min": {
+            "x": 9250,
+            "y": 5500,
+            "z": 0
+          },
+          "max": {
+            "x": 10570,
+            "y": 5960,
+            "z": 0
+          }
+        },
+        "closed": true,
+        "vertices": [
+          {
+            "x": 9250,
+            "y": 5500,
+            "z": 0
+          },
+          {
+            "x": 10570,
+            "y": 5500,
+            "z": 0
+          },
+          {
+            "x": 10570,
+            "y": 5960,
+            "z": 0
+          },
+          {
+            "x": 9250,
+            "y": 5960,
+            "z": 0
+          }
+        ],
+        "vertices_world": [
+          {
+            "x": 9250,
+            "y": 5500,
+            "z": 0
+          },
+          {
+            "x": 10570,
+            "y": 5500,
+            "z": 0
+          },
+          {
+            "x": 10570,
+            "y": 5960,
+            "z": 0
+          },
+          {
+            "x": 9250,
+            "y": 5960,
+            "z": 0
+          }
+        ],
+        "bulges": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "area": 607200,
+        "area_world": 607200,
+        "source_id": "750db223a091e94a",
+        "entity_id": "750db223a091e94a::87",
+        "source_handles": [
+          "87"
+        ],
+        "source_layers": [
+          "A-WINDOW-PLAN"
+        ]
+      },
+      {
+        "type": "LWPOLYLINE",
+        "handle": "88",
+        "source_handle": "88",
+        "owner_block": "*Model_Space",
+        "root_space": "*Model_Space",
+        "layer": "A-CURTAIN",
+        "original_layer": "A-CURTAIN",
+        "effective_layer": "A-CURTAIN",
+        "block_layer": null,
+        "instance_path": "",
+        "source_file": "fixtures/synthetic/slab_elevation/source.dwg",
+        "local_extents": {
+          "min": {
+            "x": 13400,
+            "y": 5900,
+            "z": 0
+          },
+          "max": {
+            "x": 13480,
+            "y": 10800,
+            "z": 0
+          }
+        },
+        "world_extents": {
+          "min": {
+            "x": 13400,
+            "y": 5900,
+            "z": 0
+          },
+          "max": {
+            "x": 13480,
+            "y": 10800,
+            "z": 0
+          }
+        },
+        "closed": true,
+        "vertices": [
+          {
+            "x": 13400,
+            "y": 5900,
+            "z": 0
+          },
+          {
+            "x": 13480,
+            "y": 5900,
+            "z": 0
+          },
+          {
+            "x": 13480,
+            "y": 10800,
+            "z": 0
+          },
+          {
+            "x": 13400,
+            "y": 10800,
+            "z": 0
+          }
+        ],
+        "vertices_world": [
+          {
+            "x": 13400,
+            "y": 5900,
+            "z": 0
+          },
+          {
+            "x": 13480,
+            "y": 5900,
+            "z": 0
+          },
+          {
+            "x": 13480,
+            "y": 10800,
+            "z": 0
+          },
+          {
+            "x": 13400,
+            "y": 10800,
+            "z": 0
+          }
+        ],
+        "bulges": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "area": 392000,
+        "area_world": 392000,
+        "source_id": "750db223a091e94a",
+        "entity_id": "750db223a091e94a::88",
+        "source_handles": [
+          "88"
+        ],
+        "source_layers": [
+          "A-CURTAIN"
+        ]
+      },
+      {
+        "type": "LWPOLYLINE",
+        "handle": "89",
+        "source_handle": "89",
+        "owner_block": "*Model_Space",
+        "root_space": "*Model_Space",
+        "layer": "A-METAL-TRIM",
+        "original_layer": "A-METAL-TRIM",
+        "effective_layer": "A-METAL-TRIM",
+        "block_layer": null,
+        "instance_path": "",
+        "source_file": "fixtures/synthetic/slab_elevation/source.dwg",
+        "local_extents": {
+          "min": {
+            "x": 13580,
+            "y": 6200,
+            "z": 0
+          },
+          "max": {
+            "x": 13650,
+            "y": 10500,
+            "z": 0
+          }
+        },
+        "world_extents": {
+          "min": {
+            "x": 13580,
+            "y": 6200,
+            "z": 0
+          },
+          "max": {
+            "x": 13650,
+            "y": 10500,
+            "z": 0
+          }
+        },
+        "closed": true,
+        "vertices": [
+          {
+            "x": 13580,
+            "y": 6200,
+            "z": 0
+          },
+          {
+            "x": 13650,
+            "y": 6200,
+            "z": 0
+          },
+          {
+            "x": 13650,
+            "y": 10500,
+            "z": 0
+          },
+          {
+            "x": 13580,
+            "y": 10500,
+            "z": 0
+          }
+        ],
+        "vertices_world": [
+          {
+            "x": 13580,
+            "y": 6200,
+            "z": 0
+          },
+          {
+            "x": 13650,
+            "y": 6200,
+            "z": 0
+          },
+          {
+            "x": 13650,
+            "y": 10500,
+            "z": 0
+          },
+          {
+            "x": 13580,
+            "y": 10500,
+            "z": 0
+          }
+        ],
+        "bulges": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "area": 301000,
+        "area_world": 301000,
+        "source_id": "750db223a091e94a",
+        "entity_id": "750db223a091e94a::89",
+        "source_handles": [
+          "89"
+        ],
+        "source_layers": [
+          "A-METAL-TRIM"
+        ]
+      },
+      {
+        "type": "LWPOLYLINE",
+        "handle": "8A",
+        "source_handle": "8A",
+        "owner_block": "*Model_Space",
+        "root_space": "*Model_Space",
+        "layer": "A-ROOF-BOUNDARY",
+        "original_layer": "A-ROOF-BOUNDARY",
+        "effective_layer": "A-ROOF-BOUNDARY",
+        "block_layer": null,
+        "instance_path": "",
+        "source_file": "fixtures/synthetic/slab_elevation/source.dwg",
+        "local_extents": {
+          "min": {
+            "x": 2500,
+            "y": 4300,
+            "z": 0
+          },
+          "max": {
+            "x": 14100,
+            "y": 13750,
+            "z": 0
+          }
+        },
+        "world_extents": {
+          "min": {
+            "x": 2500,
+            "y": 4300,
+            "z": 0
+          },
+          "max": {
+            "x": 14100,
+            "y": 13750,
+            "z": 0
+          }
+        },
+        "closed": true,
+        "vertices": [
+          {
+            "x": 2500,
+            "y": 4300,
+            "z": 0
+          },
+          {
+            "x": 14100,
+            "y": 4300,
+            "z": 0
+          },
+          {
+            "x": 14100,
+            "y": 13750,
+            "z": 0
+          },
+          {
+            "x": 2500,
+            "y": 13750,
+            "z": 0
+          }
+        ],
+        "vertices_world": [
+          {
+            "x": 2500,
+            "y": 4300,
+            "z": 0
+          },
+          {
+            "x": 14100,
+            "y": 4300,
+            "z": 0
+          },
+          {
+            "x": 14100,
+            "y": 13750,
+            "z": 0
+          },
+          {
+            "x": 2500,
+            "y": 13750,
+            "z": 0
+          }
+        ],
+        "bulges": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "area": 109620000,
+        "area_world": 109620000,
+        "source_id": "750db223a091e94a",
+        "entity_id": "750db223a091e94a::8A",
+        "source_handles": [
+          "8A"
+        ],
+        "source_layers": [
+          "A-ROOF-BOUNDARY"
+        ]
+      },
+      {
+        "type": "LWPOLYLINE",
+        "handle": "8B",
+        "source_handle": "8B",
+        "owner_block": "*Model_Space",
+        "root_space": "*Model_Space",
+        "layer": "A-FLOOR-BOUNDARY",
+        "original_layer": "A-FLOOR-BOUNDARY",
+        "effective_layer": "A-FLOOR-BOUNDARY",
+        "block_layer": null,
+        "instance_path": "",
+        "source_file": "fixtures/synthetic/slab_elevation/source.dwg",
+        "local_extents": {
+          "min": {
+            "x": 2500,
+            "y": 4300,
+            "z": 0
+          },
+          "max": {
+            "x": 14100,
+            "y": 13750,
+            "z": 0
+          }
+        },
+        "world_extents": {
+          "min": {
+            "x": 2500,
+            "y": 4300,
+            "z": 0
+          },
+          "max": {
+            "x": 14100,
+            "y": 13750,
+            "z": 0
+          }
+        },
+        "closed": true,
+        "vertices": [
+          {
+            "x": 2500,
+            "y": 4300,
+            "z": 0
+          },
+          {
+            "x": 14100,
+            "y": 4300,
+            "z": 0
+          },
+          {
+            "x": 14100,
+            "y": 13750,
+            "z": 0
+          },
+          {
+            "x": 2500,
+            "y": 13750,
+            "z": 0
+          }
+        ],
+        "vertices_world": [
+          {
+            "x": 2500,
+            "y": 4300,
+            "z": 0
+          },
+          {
+            "x": 14100,
+            "y": 4300,
+            "z": 0
+          },
+          {
+            "x": 14100,
+            "y": 13750,
+            "z": 0
+          },
+          {
+            "x": 2500,
+            "y": 13750,
+            "z": 0
+          }
+        ],
+        "bulges": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "area": 109620000,
+        "area_world": 109620000,
+        "source_id": "750db223a091e94a",
+        "entity_id": "750db223a091e94a::8B",
+        "source_handles": [
+          "8B"
+        ],
+        "source_layers": [
+          "A-FLOOR-BOUNDARY"
+        ]
+      },
+      {
+        "type": "LWPOLYLINE",
+        "handle": "8C",
+        "source_handle": "8C",
+        "owner_block": "*Model_Space",
+        "root_space": "*Model_Space",
+        "layer": "A-SLAB-OPENING",
+        "original_layer": "A-SLAB-OPENING",
+        "effective_layer": "A-SLAB-OPENING",
+        "block_layer": null,
+        "instance_path": "",
+        "source_file": "fixtures/synthetic/slab_elevation/source.dwg",
+        "local_extents": {
+          "min": {
+            "x": 10600,
+            "y": 11900,
+            "z": 0
+          },
+          "max": {
+            "x": 11540,
+            "y": 13080,
+            "z": 0
+          }
+        },
+        "world_extents": {
+          "min": {
+            "x": 10600,
+            "y": 11900,
+            "z": 0
+          },
+          "max": {
+            "x": 11540,
+            "y": 13080,
+            "z": 0
+          }
+        },
+        "closed": true,
+        "vertices": [
+          {
+            "x": 10600,
+            "y": 11900,
+            "z": 0
+          },
+          {
+            "x": 11540,
+            "y": 11900,
+            "z": 0
+          },
+          {
+            "x": 11540,
+            "y": 13080,
+            "z": 0
+          },
+          {
+            "x": 10600,
+            "y": 13080,
+            "z": 0
+          }
+        ],
+        "vertices_world": [
+          {
+            "x": 10600,
+            "y": 11900,
+            "z": 0
+          },
+          {
+            "x": 11540,
+            "y": 11900,
+            "z": 0
+          },
+          {
+            "x": 11540,
+            "y": 13080,
+            "z": 0
+          },
+          {
+            "x": 10600,
+            "y": 13080,
+            "z": 0
+          }
+        ],
+        "bulges": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "area": 1109200,
+        "area_world": 1109200,
+        "source_id": "750db223a091e94a",
+        "entity_id": "750db223a091e94a::8C",
+        "source_handles": [
+          "8C"
+        ],
+        "source_layers": [
+          "A-SLAB-OPENING"
+        ]
+      },
+      {
+        "type": "LWPOLYLINE",
+        "handle": "8D",
+        "source_handle": "8D",
+        "owner_block": "*Model_Space",
+        "root_space": "*Model_Space",
+        "layer": "A-ROOF-BOUNDARY",
+        "original_layer": "A-ROOF-BOUNDARY",
+        "effective_layer": "A-ROOF-BOUNDARY",
+        "block_layer": null,
+        "instance_path": "",
+        "source_file": "fixtures/synthetic/slab_elevation/source.dwg",
+        "local_extents": {
+          "min": {
+            "x": 18100,
+            "y": 5100,
+            "z": 0
+          },
+          "max": {
+            "x": 23500,
+            "y": 12200,
+            "z": 0
+          }
+        },
+        "world_extents": {
+          "min": {
+            "x": 18100,
+            "y": 5100,
+            "z": 0
+          },
+          "max": {
+            "x": 23500,
+            "y": 12200,
+            "z": 0
+          }
+        },
+        "closed": true,
+        "vertices": [
+          {
+            "x": 18100,
+            "y": 5100,
+            "z": 0
+          },
+          {
+            "x": 23500,
+            "y": 5100,
+            "z": 0
+          },
+          {
+            "x": 23500,
+            "y": 12200,
+            "z": 0
+          },
+          {
+            "x": 18100,
+            "y": 12200,
+            "z": 0
+          }
+        ],
+        "vertices_world": [
+          {
+            "x": 18100,
+            "y": 5100,
+            "z": 0
+          },
+          {
+            "x": 23500,
+            "y": 5100,
+            "z": 0
+          },
+          {
+            "x": 23500,
+            "y": 12200,
+            "z": 0
+          },
+          {
+            "x": 18100,
+            "y": 12200,
+            "z": 0
+          }
+        ],
+        "bulges": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "area": 38340000,
+        "area_world": 38340000,
+        "source_id": "750db223a091e94a",
+        "entity_id": "750db223a091e94a::8D",
+        "source_handles": [
+          "8D"
+        ],
+        "source_layers": [
+          "A-ROOF-BOUNDARY"
+        ]
+      },
+      {
+        "type": "TEXT",
+        "handle": "8E",
+        "source_handle": "8E",
+        "owner_block": "*Model_Space",
+        "root_space": "*Model_Space",
+        "layer": "A-LEVEL-NOTE",
+        "original_layer": "A-LEVEL-NOTE",
+        "effective_layer": "A-LEVEL-NOTE",
+        "block_layer": null,
+        "instance_path": "",
+        "source_file": "fixtures/synthetic/slab_elevation/source.dwg",
+        "local_extents": {
+          "min": {
+            "x": 3000,
+            "y": 13300,
+            "z": 0
+          },
+          "max": {
+            "x": 4624.999999999999,
+            "y": 13450,
+            "z": 0
+          }
+        },
+        "world_extents": {
+          "min": {
+            "x": 3000,
+            "y": 13300,
+            "z": 0
+          },
+          "max": {
+            "x": 4624.999999999999,
+            "y": 13450,
+            "z": 0
+          }
+        },
+        "text": "SSL +4.530 m",
+        "position": {
+          "x": 3000,
+          "y": 13300,
+          "z": 0
+        },
+        "position_world": {
+          "x": 3000,
+          "y": 13300,
+          "z": 0
+        },
+        "source_id": "750db223a091e94a",
+        "entity_id": "750db223a091e94a::8E",
+        "source_handles": [
+          "8E"
+        ],
+        "source_layers": [
+          "A-LEVEL-NOTE"
+        ]
+      },
+      {
+        "type": "TEXT",
+        "handle": "8F",
+        "source_handle": "8F",
+        "owner_block": "*Model_Space",
+        "root_space": "*Model_Space",
+        "layer": "A-LEVEL-NOTE",
+        "original_layer": "A-LEVEL-NOTE",
+        "effective_layer": "A-LEVEL-NOTE",
+        "block_layer": null,
+        "instance_path": "",
+        "source_file": "fixtures/synthetic/slab_elevation/source.dwg",
+        "local_extents": {
+          "min": {
+            "x": 18700,
+            "y": 11600,
+            "z": 0
+          },
+          "max": {
+            "x": 20275,
+            "y": 11750,
+            "z": 0
+          }
+        },
+        "world_extents": {
+          "min": {
+            "x": 18700,
+            "y": 11600,
+            "z": 0
+          },
+          "max": {
+            "x": 20275,
+            "y": 11750,
+            "z": 0
+          }
+        },
+        "text": "SSL +4.170 m",
+        "position": {
+          "x": 18700,
+          "y": 11600,
+          "z": 0
+        },
+        "position_world": {
+          "x": 18700,
+          "y": 11600,
+          "z": 0
+        },
+        "source_id": "750db223a091e94a",
+        "entity_id": "750db223a091e94a::8F",
+        "source_handles": [
+          "8F"
+        ],
+        "source_layers": [
+          "A-LEVEL-NOTE"
+        ]
+      },
+      {
+        "type": "INSERT",
+        "handle": "98",
+        "source_handle": "98",
+        "owner_block": "*Model_Space",
+        "root_space": "*Model_Space",
+        "layer": "S-COLUMN",
+        "original_layer": "S-COLUMN",
+        "effective_layer": "S-COLUMN",
+        "block_layer": null,
+        "instance_path": "",
+        "source_file": "fixtures/synthetic/slab_elevation/source.dwg",
+        "local_extents": {
+          "min": {
+            "x": 9900,
+            "y": 8730,
+            "z": 0
+          },
+          "max": {
+            "x": 10380,
+            "y": 9240,
+            "z": 0
+          }
+        },
+        "world_extents": {
+          "min": {
+            "x": 9900,
+            "y": 8730,
+            "z": 0
+          },
+          "max": {
+            "x": 10380,
+            "y": 9240,
+            "z": 0
+          }
+        },
+        "block_name": "B_L3_WRAP",
+        "position": {
+          "x": 10180,
+          "y": 9160,
+          "z": 0
+        },
+        "position_world": {
+          "x": 10180,
+          "y": 9160,
+          "z": 0
+        },
+        "attributes": [],
+        "attributes_are_instance_values": true,
+        "attribute_coordinates_resolved": true,
+        "source_id": "750db223a091e94a",
+        "entity_id": "750db223a091e94a::98",
+        "source_handles": [
+          "98"
+        ],
+        "source_layers": [
+          "S-COLUMN"
+        ]
+      },
+      {
+        "type": "LWPOLYLINE",
+        "handle": "93",
+        "source_handle": "93",
+        "owner_block": "C_L3_CORE",
+        "root_space": "C_L3_CORE",
+        "layer": "0",
+        "original_layer": "0",
+        "effective_layer": "0",
+        "block_layer": null,
+        "instance_path": "",
+        "source_file": "fixtures/synthetic/slab_elevation/source.dwg",
+        "local_extents": {
+          "min": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "max": {
+            "x": 480,
+            "y": 510,
+            "z": 0
+          }
+        },
+        "world_extents": {
+          "min": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "max": {
+            "x": 480,
+            "y": 510,
+            "z": 0
+          }
+        },
+        "closed": true,
+        "vertices": [
+          {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          {
+            "x": 480,
+            "y": 0,
+            "z": 0
+          },
+          {
+            "x": 480,
+            "y": 510,
+            "z": 0
+          },
+          {
+            "x": 0,
+            "y": 510,
+            "z": 0
+          }
+        ],
+        "vertices_world": [
+          {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          {
+            "x": 480,
+            "y": 0,
+            "z": 0
+          },
+          {
+            "x": 480,
+            "y": 510,
+            "z": 0
+          },
+          {
+            "x": 0,
+            "y": 510,
+            "z": 0
+          }
+        ],
+        "bulges": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "area": 244800,
+        "area_world": 244800,
+        "source_id": "750db223a091e94a",
+        "entity_id": "750db223a091e94a::93",
+        "source_handles": [
+          "93"
+        ],
+        "source_layers": [
+          "0"
+        ]
+      },
+      {
+        "type": "INSERT",
+        "handle": "97",
+        "source_handle": "97",
+        "owner_block": "B_L3_WRAP",
+        "root_space": "B_L3_WRAP",
+        "layer": "0",
+        "original_layer": "0",
+        "effective_layer": "0",
+        "block_layer": null,
+        "instance_path": "",
+        "source_file": "fixtures/synthetic/slab_elevation/source.dwg",
+        "local_extents": {
+          "min": {
+            "x": -280.00000000000006,
+            "y": -430,
+            "z": 0
+          },
+          "max": {
+            "x": 200,
+            "y": 80.00000000000006,
+            "z": 0
+          }
+        },
+        "world_extents": {
+          "min": {
+            "x": -280.00000000000006,
+            "y": -430,
+            "z": 0
+          },
+          "max": {
+            "x": 200,
+            "y": 80.00000000000006,
+            "z": 0
+          }
+        },
+        "block_name": "C_L3_CORE",
+        "position": {
+          "x": 200,
+          "y": 80,
+          "z": 0
+        },
+        "position_world": {
+          "x": 200,
+          "y": 80,
+          "z": 0
+        },
+        "attributes": [],
+        "attributes_are_instance_values": true,
+        "attribute_coordinates_resolved": false,
+        "source_id": "750db223a091e94a",
+        "entity_id": "750db223a091e94a::97",
+        "source_handles": [
+          "97"
+        ],
+        "source_layers": [
+          "0"
+        ]
+      }
+    ],
+    "resolved_instances": [
+      {
+        "type": "BLOCK_REFERENCE",
+        "handle": "97",
+        "source_handle": "97",
+        "owner_block": "*Model_Space",
+        "root_space": "*Model_Space",
+        "layer": "S-COLUMN",
+        "original_layer": "0",
+        "effective_layer": "S-COLUMN",
+        "block_layer": "S-COLUMN",
+        "instance_path": "98/97",
+        "source_file": "fixtures/synthetic/slab_elevation/source.dwg",
+        "local_extents": {
+          "min": {
+            "x": -280.00000000000006,
+            "y": -430,
+            "z": 0
+          },
+          "max": {
+            "x": 200,
+            "y": 80.00000000000006,
+            "z": 0
+          }
+        },
+        "world_extents": {
+          "min": {
+            "x": 9900,
+            "y": 8730,
+            "z": 0
+          },
+          "max": {
+            "x": 10380,
+            "y": 9240,
+            "z": 0
+          }
+        },
+        "block_name": "C_L3_CORE",
+        "position": {
+          "x": 200,
+          "y": 80,
+          "z": 0
+        },
+        "position_world": {
+          "x": 10380,
+          "y": 9240,
+          "z": 0
+        },
+        "attributes": [],
+        "attributes_are_instance_values": true,
+        "attribute_coordinates_resolved": true,
+        "source_id": "750db223a091e94a",
+        "entity_id": "750db223a091e94a:98/97:97",
+        "source_handles": [
+          "97"
+        ],
+        "source_layers": [
+          "S-COLUMN"
+        ]
+      },
+      {
+        "type": "LWPOLYLINE",
+        "handle": "93",
+        "source_handle": "93",
+        "owner_block": "*Model_Space",
+        "root_space": "*Model_Space",
+        "layer": "S-COLUMN",
+        "original_layer": "0",
+        "effective_layer": "S-COLUMN",
+        "block_layer": "S-COLUMN",
+        "instance_path": "98/97",
+        "source_file": "fixtures/synthetic/slab_elevation/source.dwg",
+        "local_extents": {
+          "min": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "max": {
+            "x": 480,
+            "y": 510,
+            "z": 0
+          }
+        },
+        "world_extents": {
+          "min": {
+            "x": 9900,
+            "y": 8730,
+            "z": 0
+          },
+          "max": {
+            "x": 10380,
+            "y": 9240,
+            "z": 0
+          }
+        },
+        "closed": true,
+        "vertices": [
+          {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          {
+            "x": 480,
+            "y": 0,
+            "z": 0
+          },
+          {
+            "x": 480,
+            "y": 510,
+            "z": 0
+          },
+          {
+            "x": 0,
+            "y": 510,
+            "z": 0
+          }
+        ],
+        "vertices_world": [
+          {
+            "x": 10380,
+            "y": 9240,
+            "z": 0
+          },
+          {
+            "x": 9900,
+            "y": 9240,
+            "z": 0
+          },
+          {
+            "x": 9900,
+            "y": 8730,
+            "z": 0
+          },
+          {
+            "x": 10380,
+            "y": 8730,
+            "z": 0
+          }
+        ],
+        "bulges": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "area": 244800,
+        "area_world": 244800,
+        "source_block": "C_L3_CORE",
+        "source_id": "750db223a091e94a",
+        "entity_id": "750db223a091e94a:98/97:93",
+        "source_handles": [
+          "93"
+        ],
+        "source_layers": [
+          "S-COLUMN"
+        ]
+      }
+    ],
+    "unsupported": [],
+    "warnings": [],
+    "blockers": [],
+    "annotation_extraction": {
+      "schema": "dwg-annotation-instances-v1",
+      "counts": {
+        "placed_block_instances_scanned": 2
+      },
+      "attached_attributes": "Actual BlockReference.AttributeCollection values; inline attributes and placed ATTRIB rows; ancestor transforms only.",
+      "attribute_definitions": "ATTDEF default_text is definition evidence, never a substituted instance value.",
+      "mleader_text": "Embedded cloned MText with leader/leader-line indexes and source/world vertices.",
+      "mleader_block_attributes": "Content block identity retained; block-content attribute values are not extracted.",
+      "source_access": "read_only_no_regeneration_no_attribute_default_fallback"
+    },
+    "intake": {
+      "schema": "dwg-layered-intake-v1",
+      "source_path": "fixtures/synthetic/slab_elevation/source.dwg",
+      "source_sha256": "750db223a091e94ab9538649072b3a63f335cd2b3749e35875fef54730036161",
+      "units": "mm",
+      "input_units": "mm",
+      "scale_to_mm": 1.0,
+      "backend": "autocad:AutoCAD 2026",
+      "warnings": [],
+      "blockers": [],
+      "unsupported": [],
+      "dependencies": [],
+      "stats": {
+        "entities": 17,
+        "resolved_instances": 2,
+        "placed_objects": 17,
+        "supported_geometry": 13,
+        "unsupported_objects": 0,
+        "layers": 11,
+        "duration_seconds": 2.842
+      },
+      "engine_directory": "fixtures/synthetic/slab_elevation/engine"
+    },
+    "units": "mm"
+  },
+  "W_native_geometry": {
+    "schema": "dwg-native-extract-v3",
+    "database": {
+      "filename": "fixtures/synthetic/slab_elevation/source.dwg",
+      "insertion_units": "Millimeters",
+      "insunits": 4
+    },
+    "layers": [
+      {
+        "name": "0",
+        "handle": "54",
+        "is_off": false,
+        "is_frozen": false,
+        "is_locked": false,
+        "is_plottable": true
+      },
+      {
+        "name": "A-WALL-S",
+        "handle": "78",
+        "is_off": false,
+        "is_frozen": false,
+        "is_locked": false,
+        "is_plottable": true
+      },
+      {
+        "name": "A-DOOR-PLAN",
+        "handle": "79",
+        "is_off": false,
+        "is_frozen": false,
+        "is_locked": false,
+        "is_plottable": true
+      },
+      {
+        "name": "A-WINDOW-PLAN",
+        "handle": "7A",
+        "is_off": false,
+        "is_frozen": false,
+        "is_locked": false,
+        "is_plottable": true
+      },
+      {
+        "name": "S-COLUMN",
+        "handle": "7B",
+        "is_off": false,
+        "is_frozen": false,
+        "is_locked": false,
+        "is_plottable": true
+      },
+      {
+        "name": "A-CURTAIN",
+        "handle": "7C",
+        "is_off": false,
+        "is_frozen": false,
+        "is_locked": false,
+        "is_plottable": true
+      },
+      {
+        "name": "A-METAL-TRIM",
+        "handle": "7D",
+        "is_off": false,
+        "is_frozen": false,
+        "is_locked": false,
+        "is_plottable": true
+      },
+      {
+        "name": "A-FLOOR-BOUNDARY",
+        "handle": "7E",
+        "is_off": false,
+        "is_frozen": false,
+        "is_locked": false,
+        "is_plottable": true
+      },
+      {
+        "name": "A-ROOF-BOUNDARY",
+        "handle": "7F",
+        "is_off": false,
+        "is_frozen": false,
+        "is_locked": false,
+        "is_plottable": true
+      },
+      {
+        "name": "A-SLAB-OPENING",
+        "handle": "80",
+        "is_off": false,
+        "is_frozen": false,
+        "is_locked": false,
+        "is_plottable": true
+      },
+      {
+        "name": "A-LEVEL-NOTE",
+        "handle": "81",
+        "is_off": false,
+        "is_frozen": false,
+        "is_locked": false,
+        "is_plottable": true
+      }
+    ],
+    "blocks": [
+      {
+        "name": "*Model_Space",
+        "handle": "70",
+        "is_xref": false,
+        "path": null,
+        "xref_status": null
+      },
+      {
+        "name": "*Paper_Space",
+        "handle": "6C",
+        "is_xref": false,
+        "path": null,
+        "xref_status": null
+      },
+      {
+        "name": "*Paper_Space0",
+        "handle": "74",
+        "is_xref": false,
+        "path": null,
+        "xref_status": null
+      },
+      {
+        "name": "C_L3_CORE",
+        "handle": "90",
+        "is_xref": false,
+        "path": null,
+        "xref_status": null
+      },
+      {
+        "name": "B_L3_WRAP",
+        "handle": "94",
+        "is_xref": false,
+        "path": null,
+        "xref_status": null
+      }
+    ],
+    "entities": [
+      {
+        "type": "LWPOLYLINE",
+        "handle": "82",
+        "source_handle": "82",
+        "owner_block": "*Model_Space",
+        "root_space": "*Model_Space",
+        "layer": "A-WALL-S",
+        "original_layer": "A-WALL-S",
+        "effective_layer": "A-WALL-S",
+        "block_layer": null,
+        "instance_path": "",
+        "source_file": "fixtures/synthetic/slab_elevation/source.dwg",
+        "local_extents": {
+          "min": {
+            "x": 3600,
+            "y": 5600,
+            "z": 0
+          },
+          "max": {
+            "x": 7000,
+            "y": 5860,
+            "z": 0
+          }
+        },
+        "world_extents": {
+          "min": {
+            "x": 3600,
+            "y": 5600,
+            "z": 0
+          },
+          "max": {
+            "x": 7000,
+            "y": 5860,
+            "z": 0
+          }
+        },
+        "closed": true,
+        "vertices": [
+          {
+            "x": 3600,
+            "y": 5600,
+            "z": 0
+          },
+          {
+            "x": 7000,
+            "y": 5600,
+            "z": 0
+          },
+          {
+            "x": 7000,
+            "y": 5860,
+            "z": 0
+          },
+          {
+            "x": 3600,
+            "y": 5860,
+            "z": 0
+          }
+        ],
+        "vertices_world": [
+          {
+            "x": 3600,
+            "y": 5600,
+            "z": 0
+          },
+          {
+            "x": 7000,
+            "y": 5600,
+            "z": 0
+          },
+          {
+            "x": 7000,
+            "y": 5860,
+            "z": 0
+          },
+          {
+            "x": 3600,
+            "y": 5860,
+            "z": 0
+          }
+        ],
+        "bulges": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "area": 884000,
+        "area_world": 884000
+      },
+      {
+        "type": "LWPOLYLINE",
+        "handle": "83",
+        "source_handle": "83",
+        "owner_block": "*Model_Space",
+        "root_space": "*Model_Space",
+        "layer": "A-WALL-S",
+        "original_layer": "A-WALL-S",
+        "effective_layer": "A-WALL-S",
+        "block_layer": null,
+        "instance_path": "",
+        "source_file": "fixtures/synthetic/slab_elevation/source.dwg",
+        "local_extents": {
+          "min": {
+            "x": 7160,
+            "y": 5600,
+            "z": 0
+          },
+          "max": {
+            "x": 12840,
+            "y": 5860,
+            "z": 0
+          }
+        },
+        "world_extents": {
+          "min": {
+            "x": 7160,
+            "y": 5600,
+            "z": 0
+          },
+          "max": {
+            "x": 12840,
+            "y": 5860,
+            "z": 0
+          }
+        },
+        "closed": true,
+        "vertices": [
+          {
+            "x": 7160,
+            "y": 5600,
+            "z": 0
+          },
+          {
+            "x": 12840,
+            "y": 5600,
+            "z": 0
+          },
+          {
+            "x": 12840,
+            "y": 5860,
+            "z": 0
+          },
+          {
+            "x": 7160,
+            "y": 5860,
+            "z": 0
+          }
+        ],
+        "vertices_world": [
+          {
+            "x": 7160,
+            "y": 5600,
+            "z": 0
+          },
+          {
+            "x": 12840,
+            "y": 5600,
+            "z": 0
+          },
+          {
+            "x": 12840,
+            "y": 5860,
+            "z": 0
+          },
+          {
+            "x": 7160,
+            "y": 5860,
+            "z": 0
+          }
+        ],
+        "bulges": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "area": 1476800,
+        "area_world": 1476800
+      },
+      {
+        "type": "LWPOLYLINE",
+        "handle": "84",
+        "source_handle": "84",
+        "owner_block": "*Model_Space",
+        "root_space": "*Model_Space",
+        "layer": "A-WALL-S",
+        "original_layer": "A-WALL-S",
+        "effective_layer": "A-WALL-S",
+        "block_layer": null,
+        "instance_path": "",
+        "source_file": "fixtures/synthetic/slab_elevation/source.dwg",
+        "local_extents": {
+          "min": {
+            "x": 11780,
+            "y": 5860,
+            "z": 0
+          },
+          "max": {
+            "x": 12040,
+            "y": 11380,
+            "z": 0
+          }
+        },
+        "world_extents": {
+          "min": {
+            "x": 11780,
+            "y": 5860,
+            "z": 0
+          },
+          "max": {
+            "x": 12040,
+            "y": 11380,
+            "z": 0
+          }
+        },
+        "closed": true,
+        "vertices": [
+          {
+            "x": 11780,
+            "y": 5860,
+            "z": 0
+          },
+          {
+            "x": 12040,
+            "y": 5860,
+            "z": 0
+          },
+          {
+            "x": 12040,
+            "y": 11380,
+            "z": 0
+          },
+          {
+            "x": 11780,
+            "y": 11380,
+            "z": 0
+          }
+        ],
+        "vertices_world": [
+          {
+            "x": 11780,
+            "y": 5860,
+            "z": 0
+          },
+          {
+            "x": 12040,
+            "y": 5860,
+            "z": 0
+          },
+          {
+            "x": 12040,
+            "y": 11380,
+            "z": 0
+          },
+          {
+            "x": 11780,
+            "y": 11380,
+            "z": 0
+          }
+        ],
+        "bulges": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "area": 1435200,
+        "area_world": 1435200
+      },
+      {
+        "type": "LWPOLYLINE",
+        "handle": "85",
+        "source_handle": "85",
+        "owner_block": "*Model_Space",
+        "root_space": "*Model_Space",
+        "layer": "A-WALL-S",
+        "original_layer": "A-WALL-S",
+        "effective_layer": "A-WALL-S",
+        "block_layer": null,
+        "instance_path": "",
+        "source_file": "fixtures/synthetic/slab_elevation/source.dwg",
+        "local_extents": {
+          "min": {
+            "x": 19100,
+            "y": 6250,
+            "z": 0
+          },
+          "max": {
+            "x": 22280,
+            "y": 6510,
+            "z": 0
+          }
+        },
+        "world_extents": {
+          "min": {
+            "x": 19100,
+            "y": 6250,
+            "z": 0
+          },
+          "max": {
+            "x": 22280,
+            "y": 6510,
+            "z": 0
+          }
+        },
+        "closed": true,
+        "vertices": [
+          {
+            "x": 19100,
+            "y": 6250,
+            "z": 0
+          },
+          {
+            "x": 22280,
+            "y": 6250,
+            "z": 0
+          },
+          {
+            "x": 22280,
+            "y": 6510,
+            "z": 0
+          },
+          {
+            "x": 19100,
+            "y": 6510,
+            "z": 0
+          }
+        ],
+        "vertices_world": [
+          {
+            "x": 19100,
+            "y": 6250,
+            "z": 0
+          },
+          {
+            "x": 22280,
+            "y": 6250,
+            "z": 0
+          },
+          {
+            "x": 22280,
+            "y": 6510,
+            "z": 0
+          },
+          {
+            "x": 19100,
+            "y": 6510,
+            "z": 0
+          }
+        ],
+        "bulges": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "area": 826800,
+        "area_world": 826800
+      },
+      {
+        "type": "LWPOLYLINE",
+        "handle": "86",
+        "source_handle": "86",
+        "owner_block": "*Model_Space",
+        "root_space": "*Model_Space",
+        "layer": "A-DOOR-PLAN",
+        "original_layer": "A-DOOR-PLAN",
+        "effective_layer": "A-DOOR-PLAN",
+        "block_layer": null,
+        "instance_path": "",
+        "source_file": "fixtures/synthetic/slab_elevation/source.dwg",
+        "local_extents": {
+          "min": {
+            "x": 4640,
+            "y": 5500,
+            "z": 0
+          },
+          "max": {
+            "x": 5820,
+            "y": 5960,
+            "z": 0
+          }
+        },
+        "world_extents": {
+          "min": {
+            "x": 4640,
+            "y": 5500,
+            "z": 0
+          },
+          "max": {
+            "x": 5820,
+            "y": 5960,
+            "z": 0
+          }
+        },
+        "closed": true,
+        "vertices": [
+          {
+            "x": 4640,
+            "y": 5500,
+            "z": 0
+          },
+          {
+            "x": 5820,
+            "y": 5500,
+            "z": 0
+          },
+          {
+            "x": 5820,
+            "y": 5960,
+            "z": 0
+          },
+          {
+            "x": 4640,
+            "y": 5960,
+            "z": 0
+          }
+        ],
+        "vertices_world": [
+          {
+            "x": 4640,
+            "y": 5500,
+            "z": 0
+          },
+          {
+            "x": 5820,
+            "y": 5500,
+            "z": 0
+          },
+          {
+            "x": 5820,
+            "y": 5960,
+            "z": 0
+          },
+          {
+            "x": 4640,
+            "y": 5960,
+            "z": 0
+          }
+        ],
+        "bulges": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "area": 542800,
+        "area_world": 542800
+      },
+      {
+        "type": "LWPOLYLINE",
+        "handle": "87",
+        "source_handle": "87",
+        "owner_block": "*Model_Space",
+        "root_space": "*Model_Space",
+        "layer": "A-WINDOW-PLAN",
+        "original_layer": "A-WINDOW-PLAN",
+        "effective_layer": "A-WINDOW-PLAN",
+        "block_layer": null,
+        "instance_path": "",
+        "source_file": "fixtures/synthetic/slab_elevation/source.dwg",
+        "local_extents": {
+          "min": {
+            "x": 9250,
+            "y": 5500,
+            "z": 0
+          },
+          "max": {
+            "x": 10570,
+            "y": 5960,
+            "z": 0
+          }
+        },
+        "world_extents": {
+          "min": {
+            "x": 9250,
+            "y": 5500,
+            "z": 0
+          },
+          "max": {
+            "x": 10570,
+            "y": 5960,
+            "z": 0
+          }
+        },
+        "closed": true,
+        "vertices": [
+          {
+            "x": 9250,
+            "y": 5500,
+            "z": 0
+          },
+          {
+            "x": 10570,
+            "y": 5500,
+            "z": 0
+          },
+          {
+            "x": 10570,
+            "y": 5960,
+            "z": 0
+          },
+          {
+            "x": 9250,
+            "y": 5960,
+            "z": 0
+          }
+        ],
+        "vertices_world": [
+          {
+            "x": 9250,
+            "y": 5500,
+            "z": 0
+          },
+          {
+            "x": 10570,
+            "y": 5500,
+            "z": 0
+          },
+          {
+            "x": 10570,
+            "y": 5960,
+            "z": 0
+          },
+          {
+            "x": 9250,
+            "y": 5960,
+            "z": 0
+          }
+        ],
+        "bulges": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "area": 607200,
+        "area_world": 607200
+      },
+      {
+        "type": "LWPOLYLINE",
+        "handle": "88",
+        "source_handle": "88",
+        "owner_block": "*Model_Space",
+        "root_space": "*Model_Space",
+        "layer": "A-CURTAIN",
+        "original_layer": "A-CURTAIN",
+        "effective_layer": "A-CURTAIN",
+        "block_layer": null,
+        "instance_path": "",
+        "source_file": "fixtures/synthetic/slab_elevation/source.dwg",
+        "local_extents": {
+          "min": {
+            "x": 13400,
+            "y": 5900,
+            "z": 0
+          },
+          "max": {
+            "x": 13480,
+            "y": 10200,
+            "z": 0
+          }
+        },
+        "world_extents": {
+          "min": {
+            "x": 13400,
+            "y": 5900,
+            "z": 0
+          },
+          "max": {
+            "x": 13480,
+            "y": 10200,
+            "z": 0
+          }
+        },
+        "closed": true,
+        "vertices": [
+          {
+            "x": 13400,
+            "y": 5900,
+            "z": 0
+          },
+          {
+            "x": 13480,
+            "y": 5900,
+            "z": 0
+          },
+          {
+            "x": 13480,
+            "y": 10200,
+            "z": 0
+          },
+          {
+            "x": 13400,
+            "y": 10200,
+            "z": 0
+          }
+        ],
+        "vertices_world": [
+          {
+            "x": 13400,
+            "y": 5900,
+            "z": 0
+          },
+          {
+            "x": 13480,
+            "y": 5900,
+            "z": 0
+          },
+          {
+            "x": 13480,
+            "y": 10200,
+            "z": 0
+          },
+          {
+            "x": 13400,
+            "y": 10200,
+            "z": 0
+          }
+        ],
+        "bulges": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "area": 344000,
+        "area_world": 344000
+      },
+      {
+        "type": "LWPOLYLINE",
+        "handle": "8A",
+        "source_handle": "8A",
+        "owner_block": "*Model_Space",
+        "root_space": "*Model_Space",
+        "layer": "A-ROOF-BOUNDARY",
+        "original_layer": "A-ROOF-BOUNDARY",
+        "effective_layer": "A-ROOF-BOUNDARY",
+        "block_layer": null,
+        "instance_path": "",
+        "source_file": "fixtures/synthetic/slab_elevation/source.dwg",
+        "local_extents": {
+          "min": {
+            "x": 2500,
+            "y": 4300,
+            "z": 0
+          },
+          "max": {
+            "x": 14100,
+            "y": 13750,
+            "z": 0
+          }
+        },
+        "world_extents": {
+          "min": {
+            "x": 2500,
+            "y": 4300,
+            "z": 0
+          },
+          "max": {
+            "x": 14100,
+            "y": 13750,
+            "z": 0
+          }
+        },
+        "closed": true,
+        "vertices": [
+          {
+            "x": 2500,
+            "y": 4300,
+            "z": 0
+          },
+          {
+            "x": 14100,
+            "y": 4300,
+            "z": 0
+          },
+          {
+            "x": 14100,
+            "y": 13750,
+            "z": 0
+          },
+          {
+            "x": 2500,
+            "y": 13750,
+            "z": 0
+          }
+        ],
+        "vertices_world": [
+          {
+            "x": 2500,
+            "y": 4300,
+            "z": 0
+          },
+          {
+            "x": 14100,
+            "y": 4300,
+            "z": 0
+          },
+          {
+            "x": 14100,
+            "y": 13750,
+            "z": 0
+          },
+          {
+            "x": 2500,
+            "y": 13750,
+            "z": 0
+          }
+        ],
+        "bulges": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "area": 109620000,
+        "area_world": 109620000
+      },
+      {
+        "type": "LWPOLYLINE",
+        "handle": "8B",
+        "source_handle": "8B",
+        "owner_block": "*Model_Space",
+        "root_space": "*Model_Space",
+        "layer": "A-FLOOR-BOUNDARY",
+        "original_layer": "A-FLOOR-BOUNDARY",
+        "effective_layer": "A-FLOOR-BOUNDARY",
+        "block_layer": null,
+        "instance_path": "",
+        "source_file": "fixtures/synthetic/slab_elevation/source.dwg",
+        "local_extents": {
+          "min": {
+            "x": 2500,
+            "y": 4300,
+            "z": 0
+          },
+          "max": {
+            "x": 14100,
+            "y": 13750,
+            "z": 0
+          }
+        },
+        "world_extents": {
+          "min": {
+            "x": 2500,
+            "y": 4300,
+            "z": 0
+          },
+          "max": {
+            "x": 14100,
+            "y": 13750,
+            "z": 0
+          }
+        },
+        "closed": true,
+        "vertices": [
+          {
+            "x": 2500,
+            "y": 4300,
+            "z": 0
+          },
+          {
+            "x": 14100,
+            "y": 4300,
+            "z": 0
+          },
+          {
+            "x": 14100,
+            "y": 13750,
+            "z": 0
+          },
+          {
+            "x": 2500,
+            "y": 13750,
+            "z": 0
+          }
+        ],
+        "vertices_world": [
+          {
+            "x": 2500,
+            "y": 4300,
+            "z": 0
+          },
+          {
+            "x": 14100,
+            "y": 4300,
+            "z": 0
+          },
+          {
+            "x": 14100,
+            "y": 13750,
+            "z": 0
+          },
+          {
+            "x": 2500,
+            "y": 13750,
+            "z": 0
+          }
+        ],
+        "bulges": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "area": 109620000,
+        "area_world": 109620000
+      },
+      {
+        "type": "LWPOLYLINE",
+        "handle": "8C",
+        "source_handle": "8C",
+        "owner_block": "*Model_Space",
+        "root_space": "*Model_Space",
+        "layer": "A-SLAB-OPENING",
+        "original_layer": "A-SLAB-OPENING",
+        "effective_layer": "A-SLAB-OPENING",
+        "block_layer": null,
+        "instance_path": "",
+        "source_file": "fixtures/synthetic/slab_elevation/source.dwg",
+        "local_extents": {
+          "min": {
+            "x": 10600,
+            "y": 11900,
+            "z": 0
+          },
+          "max": {
+            "x": 11740,
+            "y": 13080,
+            "z": 0
+          }
+        },
+        "world_extents": {
+          "min": {
+            "x": 10600,
+            "y": 11900,
+            "z": 0
+          },
+          "max": {
+            "x": 11740,
+            "y": 13080,
+            "z": 0
+          }
+        },
+        "closed": true,
+        "vertices": [
+          {
+            "x": 10600,
+            "y": 11900,
+            "z": 0
+          },
+          {
+            "x": 11740,
+            "y": 11900,
+            "z": 0
+          },
+          {
+            "x": 11740,
+            "y": 13080,
+            "z": 0
+          },
+          {
+            "x": 10600,
+            "y": 13080,
+            "z": 0
+          }
+        ],
+        "vertices_world": [
+          {
+            "x": 10600,
+            "y": 11900,
+            "z": 0
+          },
+          {
+            "x": 11740,
+            "y": 11900,
+            "z": 0
+          },
+          {
+            "x": 11740,
+            "y": 13080,
+            "z": 0
+          },
+          {
+            "x": 10600,
+            "y": 13080,
+            "z": 0
+          }
+        ],
+        "bulges": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "area": 1345200,
+        "area_world": 1345200
+      },
+      {
+        "type": "LWPOLYLINE",
+        "handle": "8D",
+        "source_handle": "8D",
+        "owner_block": "*Model_Space",
+        "root_space": "*Model_Space",
+        "layer": "A-ROOF-BOUNDARY",
+        "original_layer": "A-ROOF-BOUNDARY",
+        "effective_layer": "A-ROOF-BOUNDARY",
+        "block_layer": null,
+        "instance_path": "",
+        "source_file": "fixtures/synthetic/slab_elevation/source.dwg",
+        "local_extents": {
+          "min": {
+            "x": 18100,
+            "y": 5100,
+            "z": 0
+          },
+          "max": {
+            "x": 23500,
+            "y": 12200,
+            "z": 0
+          }
+        },
+        "world_extents": {
+          "min": {
+            "x": 18100,
+            "y": 5100,
+            "z": 0
+          },
+          "max": {
+            "x": 23500,
+            "y": 12200,
+            "z": 0
+          }
+        },
+        "closed": true,
+        "vertices": [
+          {
+            "x": 18100,
+            "y": 5100,
+            "z": 0
+          },
+          {
+            "x": 23500,
+            "y": 5100,
+            "z": 0
+          },
+          {
+            "x": 23500,
+            "y": 12200,
+            "z": 0
+          },
+          {
+            "x": 18100,
+            "y": 12200,
+            "z": 0
+          }
+        ],
+        "vertices_world": [
+          {
+            "x": 18100,
+            "y": 5100,
+            "z": 0
+          },
+          {
+            "x": 23500,
+            "y": 5100,
+            "z": 0
+          },
+          {
+            "x": 23500,
+            "y": 12200,
+            "z": 0
+          },
+          {
+            "x": 18100,
+            "y": 12200,
+            "z": 0
+          }
+        ],
+        "bulges": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "area": 38340000,
+        "area_world": 38340000
+      },
+      {
+        "type": "TEXT",
+        "handle": "8E",
+        "source_handle": "8E",
+        "owner_block": "*Model_Space",
+        "root_space": "*Model_Space",
+        "layer": "A-LEVEL-NOTE",
+        "original_layer": "A-LEVEL-NOTE",
+        "effective_layer": "A-LEVEL-NOTE",
+        "block_layer": null,
+        "instance_path": "",
+        "source_file": "fixtures/synthetic/slab_elevation/source.dwg",
+        "local_extents": {
+          "min": {
+            "x": 3000,
+            "y": 13300,
+            "z": 0
+          },
+          "max": {
+            "x": 4624.999999999999,
+            "y": 13450,
+            "z": 0
+          }
+        },
+        "world_extents": {
+          "min": {
+            "x": 3000,
+            "y": 13300,
+            "z": 0
+          },
+          "max": {
+            "x": 4624.999999999999,
+            "y": 13450,
+            "z": 0
+          }
+        },
+        "text": "SSL +4.730 m",
+        "position": {
+          "x": 3000,
+          "y": 13300,
+          "z": 0
+        },
+        "position_world": {
+          "x": 3000,
+          "y": 13300,
+          "z": 0
+        }
+      },
+      {
+        "type": "TEXT",
+        "handle": "8F",
+        "source_handle": "8F",
+        "owner_block": "*Model_Space",
+        "root_space": "*Model_Space",
+        "layer": "A-LEVEL-NOTE",
+        "original_layer": "A-LEVEL-NOTE",
+        "effective_layer": "A-LEVEL-NOTE",
+        "block_layer": null,
+        "instance_path": "",
+        "source_file": "fixtures/synthetic/slab_elevation/source.dwg",
+        "local_extents": {
+          "min": {
+            "x": 18700,
+            "y": 11600,
+            "z": 0
+          },
+          "max": {
+            "x": 20275,
+            "y": 11750,
+            "z": 0
+          }
+        },
+        "world_extents": {
+          "min": {
+            "x": 18700,
+            "y": 11600,
+            "z": 0
+          },
+          "max": {
+            "x": 20275,
+            "y": 11750,
+            "z": 0
+          }
+        },
+        "text": "SSL +4.170 m",
+        "position": {
+          "x": 18700,
+          "y": 11600,
+          "z": 0
+        },
+        "position_world": {
+          "x": 18700,
+          "y": 11600,
+          "z": 0
+        }
+      },
+      {
+        "type": "INSERT",
+        "handle": "98",
+        "source_handle": "98",
+        "owner_block": "*Model_Space",
+        "root_space": "*Model_Space",
+        "layer": "S-COLUMN",
+        "original_layer": "S-COLUMN",
+        "effective_layer": "S-COLUMN",
+        "block_layer": null,
+        "instance_path": "",
+        "source_file": "fixtures/synthetic/slab_elevation/source.dwg",
+        "local_extents": {
+          "min": {
+            "x": 9900,
+            "y": 8730,
+            "z": 0
+          },
+          "max": {
+            "x": 10380,
+            "y": 9240,
+            "z": 0
+          }
+        },
+        "world_extents": {
+          "min": {
+            "x": 9900,
+            "y": 8730,
+            "z": 0
+          },
+          "max": {
+            "x": 10380,
+            "y": 9240,
+            "z": 0
+          }
+        },
+        "block_name": "B_L3_WRAP",
+        "position": {
+          "x": 10180,
+          "y": 9160,
+          "z": 0
+        },
+        "position_world": {
+          "x": 10180,
+          "y": 9160,
+          "z": 0
+        },
+        "attributes": [],
+        "attributes_are_instance_values": true,
+        "attribute_coordinates_resolved": true
+      },
+      {
+        "type": "INSERT",
+        "handle": "A8",
+        "source_handle": "A8",
+        "owner_block": "*Model_Space",
+        "root_space": "*Model_Space",
+        "layer": "S-COLUMN",
+        "original_layer": "S-COLUMN",
+        "effective_layer": "S-COLUMN",
+        "block_layer": null,
+        "instance_path": "",
+        "source_file": "fixtures/synthetic/slab_elevation/source.dwg",
+        "local_extents": {
+          "min": {
+            "x": 8400,
+            "y": 8730,
+            "z": 0
+          },
+          "max": {
+            "x": 8880,
+            "y": 9240,
+            "z": 0
+          }
+        },
+        "world_extents": {
+          "min": {
+            "x": 8400,
+            "y": 8730,
+            "z": 0
+          },
+          "max": {
+            "x": 8880,
+            "y": 9240,
+            "z": 0
+          }
+        },
+        "block_name": "B_L3_WRAP",
+        "position": {
+          "x": 8680,
+          "y": 9160,
+          "z": 0
+        },
+        "position_world": {
+          "x": 8680,
+          "y": 9160,
+          "z": 0
+        },
+        "attributes": [],
+        "attributes_are_instance_values": true,
+        "attribute_coordinates_resolved": true
+      },
+      {
+        "type": "LWPOLYLINE",
+        "handle": "93",
+        "source_handle": "93",
+        "owner_block": "C_L3_CORE",
+        "root_space": "C_L3_CORE",
+        "layer": "0",
+        "original_layer": "0",
+        "effective_layer": "0",
+        "block_layer": null,
+        "instance_path": "",
+        "source_file": "fixtures/synthetic/slab_elevation/source.dwg",
+        "local_extents": {
+          "min": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "max": {
+            "x": 480,
+            "y": 510,
+            "z": 0
+          }
+        },
+        "world_extents": {
+          "min": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "max": {
+            "x": 480,
+            "y": 510,
+            "z": 0
+          }
+        },
+        "closed": true,
+        "vertices": [
+          {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          {
+            "x": 480,
+            "y": 0,
+            "z": 0
+          },
+          {
+            "x": 480,
+            "y": 510,
+            "z": 0
+          },
+          {
+            "x": 0,
+            "y": 510,
+            "z": 0
+          }
+        ],
+        "vertices_world": [
+          {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          {
+            "x": 480,
+            "y": 0,
+            "z": 0
+          },
+          {
+            "x": 480,
+            "y": 510,
+            "z": 0
+          },
+          {
+            "x": 0,
+            "y": 510,
+            "z": 0
+          }
+        ],
+        "bulges": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "area": 244800,
+        "area_world": 244800
+      },
+      {
+        "type": "INSERT",
+        "handle": "97",
+        "source_handle": "97",
+        "owner_block": "B_L3_WRAP",
+        "root_space": "B_L3_WRAP",
+        "layer": "0",
+        "original_layer": "0",
+        "effective_layer": "0",
+        "block_layer": null,
+        "instance_path": "",
+        "source_file": "fixtures/synthetic/slab_elevation/source.dwg",
+        "local_extents": {
+          "min": {
+            "x": -280.00000000000006,
+            "y": -430,
+            "z": 0
+          },
+          "max": {
+            "x": 200,
+            "y": 80.00000000000006,
+            "z": 0
+          }
+        },
+        "world_extents": {
+          "min": {
+            "x": -280.00000000000006,
+            "y": -430,
+            "z": 0
+          },
+          "max": {
+            "x": 200,
+            "y": 80.00000000000006,
+            "z": 0
+          }
+        },
+        "block_name": "C_L3_CORE",
+        "position": {
+          "x": 200,
+          "y": 80,
+          "z": 0
+        },
+        "position_world": {
+          "x": 200,
+          "y": 80,
+          "z": 0
+        },
+        "attributes": [],
+        "attributes_are_instance_values": true,
+        "attribute_coordinates_resolved": false
+      }
+    ],
+    "resolved_instances": [
+      {
+        "type": "BLOCK_REFERENCE",
+        "handle": "97",
+        "source_handle": "97",
+        "owner_block": "*Model_Space",
+        "root_space": "*Model_Space",
+        "layer": "S-COLUMN",
+        "original_layer": "0",
+        "effective_layer": "S-COLUMN",
+        "block_layer": "S-COLUMN",
+        "instance_path": "98/97",
+        "source_file": "fixtures/synthetic/slab_elevation/source.dwg",
+        "local_extents": {
+          "min": {
+            "x": -280.00000000000006,
+            "y": -430,
+            "z": 0
+          },
+          "max": {
+            "x": 200,
+            "y": 80.00000000000006,
+            "z": 0
+          }
+        },
+        "world_extents": {
+          "min": {
+            "x": 9900,
+            "y": 8730,
+            "z": 0
+          },
+          "max": {
+            "x": 10380,
+            "y": 9240,
+            "z": 0
+          }
+        },
+        "block_name": "C_L3_CORE",
+        "position": {
+          "x": 200,
+          "y": 80,
+          "z": 0
+        },
+        "position_world": {
+          "x": 10380,
+          "y": 9240,
+          "z": 0
+        },
+        "attributes": [],
+        "attributes_are_instance_values": true,
+        "attribute_coordinates_resolved": true
+      },
+      {
+        "type": "LWPOLYLINE",
+        "handle": "93",
+        "source_handle": "93",
+        "owner_block": "*Model_Space",
+        "root_space": "*Model_Space",
+        "layer": "S-COLUMN",
+        "original_layer": "0",
+        "effective_layer": "S-COLUMN",
+        "block_layer": "S-COLUMN",
+        "instance_path": "98/97",
+        "source_file": "fixtures/synthetic/slab_elevation/source.dwg",
+        "local_extents": {
+          "min": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "max": {
+            "x": 480,
+            "y": 510,
+            "z": 0
+          }
+        },
+        "world_extents": {
+          "min": {
+            "x": 9900,
+            "y": 8730,
+            "z": 0
+          },
+          "max": {
+            "x": 10380,
+            "y": 9240,
+            "z": 0
+          }
+        },
+        "closed": true,
+        "vertices": [
+          {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          {
+            "x": 480,
+            "y": 0,
+            "z": 0
+          },
+          {
+            "x": 480,
+            "y": 510,
+            "z": 0
+          },
+          {
+            "x": 0,
+            "y": 510,
+            "z": 0
+          }
+        ],
+        "vertices_world": [
+          {
+            "x": 10380,
+            "y": 9240,
+            "z": 0
+          },
+          {
+            "x": 9900,
+            "y": 9240,
+            "z": 0
+          },
+          {
+            "x": 9900,
+            "y": 8730,
+            "z": 0
+          },
+          {
+            "x": 10380,
+            "y": 8730,
+            "z": 0
+          }
+        ],
+        "bulges": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "area": 244800,
+        "area_world": 244800,
+        "source_block": "C_L3_CORE"
+      },
+      {
+        "type": "BLOCK_REFERENCE",
+        "handle": "97",
+        "source_handle": "97",
+        "owner_block": "*Model_Space",
+        "root_space": "*Model_Space",
+        "layer": "S-COLUMN",
+        "original_layer": "0",
+        "effective_layer": "S-COLUMN",
+        "block_layer": "S-COLUMN",
+        "instance_path": "A8/97",
+        "source_file": "fixtures/synthetic/slab_elevation/source.dwg",
+        "local_extents": {
+          "min": {
+            "x": -280.00000000000006,
+            "y": -430,
+            "z": 0
+          },
+          "max": {
+            "x": 200,
+            "y": 80.00000000000006,
+            "z": 0
+          }
+        },
+        "world_extents": {
+          "min": {
+            "x": 8400,
+            "y": 8730,
+            "z": 0
+          },
+          "max": {
+            "x": 8880,
+            "y": 9240,
+            "z": 0
+          }
+        },
+        "block_name": "C_L3_CORE",
+        "position": {
+          "x": 200,
+          "y": 80,
+          "z": 0
+        },
+        "position_world": {
+          "x": 8880,
+          "y": 9240,
+          "z": 0
+        },
+        "attributes": [],
+        "attributes_are_instance_values": true,
+        "attribute_coordinates_resolved": true
+      },
+      {
+        "type": "LWPOLYLINE",
+        "handle": "93",
+        "source_handle": "93",
+        "owner_block": "*Model_Space",
+        "root_space": "*Model_Space",
+        "layer": "S-COLUMN",
+        "original_layer": "0",
+        "effective_layer": "S-COLUMN",
+        "block_layer": "S-COLUMN",
+        "instance_path": "A8/97",
+        "source_file": "fixtures/synthetic/slab_elevation/source.dwg",
+        "local_extents": {
+          "min": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "max": {
+            "x": 480,
+            "y": 510,
+            "z": 0
+          }
+        },
+        "world_extents": {
+          "min": {
+            "x": 8400,
+            "y": 8730,
+            "z": 0
+          },
+          "max": {
+            "x": 8880,
+            "y": 9240,
+            "z": 0
+          }
+        },
+        "closed": true,
+        "vertices": [
+          {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          {
+            "x": 480,
+            "y": 0,
+            "z": 0
+          },
+          {
+            "x": 480,
+            "y": 510,
+            "z": 0
+          },
+          {
+            "x": 0,
+            "y": 510,
+            "z": 0
+          }
+        ],
+        "vertices_world": [
+          {
+            "x": 8880,
+            "y": 9240,
+            "z": 0
+          },
+          {
+            "x": 8400,
+            "y": 9240,
+            "z": 0
+          },
+          {
+            "x": 8400,
+            "y": 8730,
+            "z": 0
+          },
+          {
+            "x": 8880,
+            "y": 8730,
+            "z": 0
+          }
+        ],
+        "bulges": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "area": 244800,
+        "area_world": 244800,
+        "source_block": "C_L3_CORE"
+      }
+    ],
+    "unsupported": [],
+    "warnings": [],
+    "blockers": [],
+    "annotation_extraction": {
+      "schema": "dwg-annotation-instances-v1",
+      "counts": {
+        "placed_block_instances_scanned": 4
+      },
+      "attached_attributes": "Actual BlockReference.AttributeCollection values; inline attributes and placed ATTRIB rows; ancestor transforms only.",
+      "attribute_definitions": "ATTDEF default_text is definition evidence, never a substituted instance value.",
+      "mleader_text": "Embedded cloned MText with leader/leader-line indexes and source/world vertices.",
+      "mleader_block_attributes": "Content block identity retained; block-content attribute values are not extracted.",
+      "source_access": "read_only_no_regeneration_no_attribute_default_fallback"
+    }
+  },
+  "decisions": {
+    "schema": "dwg-skp-decisions-v2",
+    "source_sha256": "750db223a091e94ab9538649072b3a63f335cd2b3749e35875fef54730036161",
+    "default_height_mm": null,
+    "opening_height_mm": null,
+    "source_tag_policy": "effective",
+    "layer_mapping": {
+      "A-WALL-S": {
+        "category": "architectural_wall",
+        "base_z_mm": 0,
+        "height_mm": 4330,
+        "footprint_confirmed": true
+      },
+      "A-DOOR-PLAN": {
+        "category": "opening",
+        "base_z_mm": 0,
+        "height_mm": 2240,
+        "footprint_confirmed": true
+      },
+      "A-WINDOW-PLAN": {
+        "category": "opening",
+        "base_z_mm": 920,
+        "height_mm": 1560,
+        "footprint_confirmed": true
+      },
+      "A-CURTAIN": {
+        "category": "curtain",
+        "base_z_mm": 0,
+        "height_mm": 4330,
+        "footprint_confirmed": true
+      },
+      "A-METAL-TRIM": {
+        "category": "curtain_accessory",
+        "base_z_mm": 310,
+        "height_mm": 1530,
+        "footprint_confirmed": true
+      },
+      "S-COLUMN": {
+        "category": "column",
+        "base_z_mm": 0,
+        "height_mm": 4330,
+        "footprint_confirmed": true
+      },
+      "A-LEVEL-NOTE": {
+        "category": "reference",
+        "reason": "TEST04 Q1 controlled_fixture_spec; exact baseline SHA/layer/handle/XY match; proposed for current review, not human approval; source SSL annotations retained without 3D text"
+      },
+      "A-ROOF-BOUNDARY": {
+        "category": "reference",
+        "reason": "TEST04 Q1 controlled_fixture_spec; exact baseline SHA/layer/handle/XY match; proposed for current review, not human approval; exact source boundary of two independent overhead systems"
+      },
+      "A-FLOOR-BOUNDARY": {
+        "category": "reference",
+        "reason": "TEST04 Q1 controlled_fixture_spec; exact baseline SHA/layer/handle/XY match; proposed for current review, not human approval; exact source boundary of near floor system"
+      },
+      "A-SLAB-OPENING": {
+        "category": "reference",
+        "reason": "TEST04 Q1 controlled_fixture_spec; exact baseline SHA/layer/handle/XY match; proposed for current review, not human approval; source-bound through opening in near overhead only"
+      }
+    },
+    "object_overrides": {
+      "750db223a091e94a::89": {
+        "category": "curtain_accessory",
+        "base_z_mm": 310,
+        "height_mm": 1530,
+        "footprint_confirmed": true,
+        "semantic_subrole": "bounded_facade_trim",
+        "bounded_vertical_extent": {
+          "schema": "dwg-bounded-source-accessory-extent-v1",
+          "basis": "explicit_job_dimensions",
+          "source_entity_ids": [
+            "750db223a091e94a::89"
+          ],
+          "base_z_mm": 310,
+          "top_z_mm": 1840,
+          "reason": "TEST04 Q1 controlled_fixture_spec; exact baseline SHA/layer/handle/XY match; proposed for current review, not human approval"
+        }
+      },
+      "750db223a091e94a::82": {
+        "component_assembly": {
+          "schema": "dwg-component-assembly-v1",
+          "id": "near-wall-test",
+          "name": "Near wall assembly"
+        }
+      },
+      "750db223a091e94a::83": {
+        "component_assembly": {
+          "schema": "dwg-component-assembly-v1",
+          "id": "near-wall-test",
+          "name": "Near wall assembly"
+        }
+      },
+      "750db223a091e94a::84": {
+        "component_assembly": {
+          "schema": "dwg-component-assembly-v1",
+          "id": "near-wall-test",
+          "name": "Near wall assembly"
+        }
+      }
+    },
+    "notes": "ADJ-005-17 proposed fixed C05-revision case; existing source-bound dimensions reused as proposal only; no current human approval.",
+    "modeling_standard": {
+      "version": "fixed-white-model-20261021",
+      "slab_assembly_mode": "whole_uniform_thickness",
+      "preserve_openings_and_outer_boundary": true,
+      "verticals_to_slab_underside": true,
+      "stair_opening_scope": "entire_enclosure_including_landings",
+      "fire_door_and_shutter_bodies": "exclude_3d_keep_opening_evidence"
+    },
+    "slabs": {
+      "enabled": true,
+      "confirmed_scope": true,
+      "assembly_mode": "whole_uniform_thickness",
+      "floor_datum_m": 0,
+      "systems": [
+        {
+          "id": "near-roof",
+          "role": "overhead",
+          "extent": {
+            "outer": [
+              [
+                2500,
+                4300
+              ],
+              [
+                14100,
+                4300
+              ],
+              [
+                14100,
+                13750
+              ],
+              [
+                2500,
+                13750
+              ]
+            ],
+            "holes": []
+          },
+          "source_entity_ids": [
+            "750db223a091e94a::8A"
+          ],
+          "boundary_source_layers": [
+            "A-ROOF-BOUNDARY"
+          ],
+          "annotation_source_ids": [
+            "750db223a091e94a::8E"
+          ],
+          "default_top_z_mm": 4530,
+          "default_thickness_mm": 200,
+          "thickness_policy": "default_200",
+          "tag_binding": {
+            "kind": "source",
+            "tag": "A-ROOF-BOUNDARY",
+            "source_layer": "A-ROOF-BOUNDARY"
+          },
+          "zones": [],
+          "openings": [
+            {
+              "id": "750db223a091e94a::8C",
+              "footprint": {
+                "outer": [
+                  [
+                    10600,
+                    11900
+                  ],
+                  [
+                    11540,
+                    11900
+                  ],
+                  [
+                    11540,
+                    13080
+                  ],
+                  [
+                    10600,
+                    13080
+                  ]
+                ],
+                "holes": []
+              },
+              "source_entity_ids": [
+                "750db223a091e94a::8C"
+              ],
+              "applies_to_system_id": "near-roof",
+              "evidence": {
+                "method": "confirmed_source_opening",
+                "reason": "TEST04 Q1 controlled_fixture_spec; exact baseline SHA/layer/handle/XY match; proposed for current review, not human approval; 8C belongs only to 8A overhead"
+              }
+            }
+          ],
+          "evidence": "TEST04 Q1 controlled_fixture_spec; exact baseline SHA/layer/handle/XY match; proposed for current review, not human approval; actual source contour and Q1 role/Z; 200 mm skill default, no special thickness"
+        },
+        {
+          "id": "far-roof",
+          "role": "overhead",
+          "extent": {
+            "outer": [
+              [
+                18100,
+                5100
+              ],
+              [
+                23500,
+                5100
+              ],
+              [
+                23500,
+                12200
+              ],
+              [
+                18100,
+                12200
+              ]
+            ],
+            "holes": []
+          },
+          "source_entity_ids": [
+            "750db223a091e94a::8D"
+          ],
+          "boundary_source_layers": [
+            "A-ROOF-BOUNDARY"
+          ],
+          "annotation_source_ids": [
+            "750db223a091e94a::8F"
+          ],
+          "default_top_z_mm": 4170,
+          "default_thickness_mm": 200,
+          "thickness_policy": "default_200",
+          "tag_binding": {
+            "kind": "source",
+            "tag": "A-ROOF-BOUNDARY",
+            "source_layer": "A-ROOF-BOUNDARY"
+          },
+          "zones": [],
+          "openings": [],
+          "evidence": "TEST04 Q1 controlled_fixture_spec; exact baseline SHA/layer/handle/XY match; proposed for current review, not human approval; actual source contour and Q1 role/Z; 200 mm skill default, no special thickness"
+        },
+        {
+          "id": "near-floor",
+          "role": "floor",
+          "extent": {
+            "outer": [
+              [
+                2500,
+                4300
+              ],
+              [
+                14100,
+                4300
+              ],
+              [
+                14100,
+                13750
+              ],
+              [
+                2500,
+                13750
+              ]
+            ],
+            "holes": []
+          },
+          "source_entity_ids": [
+            "750db223a091e94a::8B"
+          ],
+          "boundary_source_layers": [
+            "A-FLOOR-BOUNDARY"
+          ],
+          "annotation_source_ids": [],
+          "default_top_z_mm": 0,
+          "default_thickness_mm": 200,
+          "thickness_policy": "default_200",
+          "tag_binding": {
+            "kind": "source",
+            "tag": "A-FLOOR-BOUNDARY",
+            "source_layer": "A-FLOOR-BOUNDARY"
+          },
+          "zones": [],
+          "openings": [],
+          "evidence": "TEST04 Q1 controlled_fixture_spec; exact baseline SHA/layer/handle/XY match; proposed for current review, not human approval; actual source contour and Q1 role/Z; 200 mm skill default, no special thickness"
+        }
+      ],
+      "region_overrides": {
+        "750db223a091e94a::8C": {
+          "action": "opening",
+          "applies_to_system_id": "near-roof",
+          "reason": "TEST04 Q1 controlled_fixture_spec; exact baseline SHA/layer/handle/XY match; proposed for current review, not human approval"
+        }
+      },
+      "required_assembly_mode": "whole_uniform_thickness"
+    },
+    "building_slab_cuts": {
+      "enabled": false
+    },
+    "wall_under_roof": {
+      "enabled": true,
+      "operation": "fit_to_lowest_overhead_underside",
+      "target_categories": [
+        "architectural_wall",
+        "structural_wall",
+        "column",
+        "curtain",
+        "curtain_accessory",
+        "lintel"
+      ]
+    },
+    "presentation": {
+      "overhead_visible": true
+    }
+  }
+}

@@ -4,6 +4,7 @@ import copy
 import unittest
 from pathlib import Path
 
+from dwg_semantic import default_rules_path
 from dwg_semantic.classifier import classify_document, load_rules
 
 
@@ -277,7 +278,7 @@ def synthetic_document() -> dict:
 class SemanticClassifierTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
-        cls.rules = load_rules(ROOT / "config" / "default_rules.json")
+        cls.rules = load_rules(default_rules_path())
 
     def classify(self) -> dict:
         return classify_document(synthetic_document(), copy.deepcopy(self.rules), "synthetic.json")
@@ -403,7 +404,7 @@ class SemanticClassifierTests(unittest.TestCase):
         fire_line = line("FIRE-SHUTTER", "TEST-FIRE-DOOR", (0, 0), (18000, 0))
         result = classify_document(
             {"entities": [fire_line], "resolved_instances": []},
-            load_rules(ROOT / "config/default_rules.json", ROOT / "tests/fixtures/synthetic-profile.json"),
+            load_rules(default_rules_path(), ROOT / "tests/fixtures/synthetic-profile.json"),
             "fire-shutter.json",
         )
         self.assertEqual(result["counts"]["ignored_fire_protection_objects"], 1)
@@ -427,7 +428,7 @@ class SemanticClassifierTests(unittest.TestCase):
         self.assertEqual(result["audits"]["source_coverage"]["unclassified"][0]["source_handle"], "COLOR")
 
     def test_profile_lists_add_and_override_without_mutating_defaults(self) -> None:
-        rules = load_rules(ROOT / "config/default_rules.json", {"layer_semantics": {
+        rules = load_rules(default_rules_path(), {"layer_semantics": {
             "structural_add": ["glob:consultant-*-rc"], "opening": ["PORTAL"]}})
         self.assertIn("column", rules["layer_semantics"]["structural"])
         self.assertIn("glob:consultant-*-rc", rules["layer_semantics"]["structural"])
@@ -435,7 +436,7 @@ class SemanticClassifierTests(unittest.TestCase):
         self.assertNotIn("glob:consultant-*-rc", self.rules["layer_semantics"]["structural"])
         generic = classify_document({"entities": [line("W", "CUSTOM-SOLID", (0, 0), (1000, 0))]}, self.rules)
         case = classify_document({"entities": [line("W", "CUSTOM-SOLID", (0, 0), (1000, 0))]},
-                                 load_rules(ROOT / "config/default_rules.json", ROOT / "tests/fixtures/synthetic-profile.json"))
+                                 load_rules(default_rules_path(), ROOT / "tests/fixtures/synthetic-profile.json"))
         self.assertFalse(generic["components"]["structural_walls"])
         self.assertEqual(case["components"]["structural_walls"][0]["source_handle"], "W")
 

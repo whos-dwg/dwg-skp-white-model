@@ -8,14 +8,14 @@ from unittest.mock import patch
 
 import pytest
 
-from dwg_semantic.live_repair import build_live_repair_plan, validate_plan_digest
+from dwg_semantic.live_repair import build_live_repair_plan, pack_live_repair_plan, validate_plan_digest
 from dwg_semantic.local_snapshot import make_local_query, validate_local_snapshot
 from dwg_semantic.modeling_standard import VERSION
 from dwg_semantic.sketchup_live import (
     SketchUpLiveError, apply_live_repair_plan, inspect_active_white_model,
 )
 from test_sync_cli import (
-    bind_case, opening_case, plan_args, read_json, run_cli, write_json,
+    approve_case, bind_case, opening_case, plan_args, read_json, read_plan, run_cli, write_json,
 )
 
 
@@ -59,20 +59,28 @@ def local_state(case, request=None):
 
 
 @pytest.mark.parametrize('compound', [False, True])
-def test_default_cli_requests_only_local_geometry_and_binds_server_scope(tmp_path, capsys, compound):
+def test_default_cli_respects_native_placement_and_local_scope(tmp_path, capsys, compound):
     case = bind_case(tmp_path, compound=compound)
+    approve_case(case)
     expected_query = query(case)
     state = local_state(case, expected_query)
     destination = tmp_path / 'local-plan.json'
     args = [v for v in plan_args(case, destination) if v != '--full-model']
-    with patch('dwg_semantic.sketchup_live.inspect_active_white_model', return_value=state) as inspect, \
-         patch('dwg_semantic.sketchup_live.apply_live_repair_plan', side_effect=AssertionError('plan is read-only')):
-        assert run_cli(args) == 0
+    with patch('dwg_semantic.sync.bridge_operations.inspect_active_white_model', return_value=state) as inspect, \
+         patch('dwg_semantic.sync.bridge_operations.apply_live_repair_plan', side_effect=AssertionError('plan is read-only')):
+        result = run_cli(args)
+    if compound:
+        assert result == 2
+        assert 'INSERT 完整實例路徑' in json.loads(capsys.readouterr().err)['message']
+        assert not destination.exists()
+        inspect.assert_not_called()
+        return
+    assert result == 0
     assert inspect.call_args.kwargs == {'port': 51236, 'local_query': expected_query}
     result = json.loads(capsys.readouterr().out)
     assert result['snapshot_mode'] == 'local_geometry'
     assert result['read_stats'] == state['read_stats']
-    planned = read_json(destination)
+    planned = read_plan(destination)
     assert planned['model']['local_read'] == state['local_read']
     assert validate_plan_digest(planned) == planned['plan_sha256']
     assert planned['source']['sync_selection']['selection_snapshot'] == read_json(case['selection'])
@@ -81,9 +89,10 @@ def test_default_cli_requests_only_local_geometry_and_binds_server_scope(tmp_pat
 
 def test_default_cli_refuses_full_snapshot_instead_of_silent_fallback(tmp_path, capsys):
     case = bind_case(tmp_path)
+    approve_case(case)
     destination = tmp_path / 'must-not-exist.json'
     args = [v for v in plan_args(case, destination) if v != '--full-model']
-    with patch('dwg_semantic.sketchup_live.inspect_active_white_model', return_value=case['state']) as inspect:
+    with patch('dwg_semantic.sync.bridge_operations.inspect_active_white_model', return_value=case['state']) as inspect:
         assert run_cli(args) == 2
     assert 'local_query' in inspect.call_args.kwargs
     assert not destination.exists()
@@ -92,13 +101,16 @@ def test_default_cli_refuses_full_snapshot_instead_of_silent_fallback(tmp_path, 
 
 def test_changed_source_fails_before_partial_bridge_request(tmp_path, capsys):
     case = bind_case(tmp_path)
+    approve_case(case)
     case['source'].write_bytes(b'changed after normalization')
     destination = tmp_path / 'must-not-exist.json'
-    args = [v for v in plan_args(case, destination) if v != '--full-model']
-    with patch('dwg_semantic.sketchup_live.inspect_active_white_model', side_effect=AssertionError('stale source')):
+    args = [v for v in plan_args(case, destination) if v != '--full-model'] + ['--mode', 'selection']
+    with patch('dwg_semantic.sync.bridge_operations.inspect_active_white_model', side_effect=AssertionError('stale source')):
         assert run_cli(args) == 2
     assert not destination.exists()
-    assert '來源已失效' in json.loads(capsys.readouterr().err)['message']
+    result = json.loads(capsys.readouterr().out)
+    assert result['status'] == 'blocked' and not result['plan_allowed']
+    assert '--mode auto 或 --mode model' in result['next_action']
 
 
 def test_client_requests_local_endpoint_and_validates_proof(tmp_path):
@@ -204,7 +216,7 @@ def test_local_apply_sends_exact_plan_only_after_current_read_and_capability(tmp
     with patch('dwg_semantic.sketchup_live._call', side_effect=[health(), {'status': 'applied'}]) as remote:
         assert apply_live_repair_plan(plan, confirmation_sha256=plan['plan_sha256'], current_selection=reread(case))['status'] == 'applied'
     assert [call.args[0] for call in remote.call_args_list] == ['health', 'apply_live_repair']
-    assert remote.call_args.args[1]['plan'] == plan
+    assert remote.call_args.args[1]['plan'] == pack_live_repair_plan(plan)
 
 
 def test_normalized_selection_query_includes_all_global_descendant_identifiers(tmp_path):

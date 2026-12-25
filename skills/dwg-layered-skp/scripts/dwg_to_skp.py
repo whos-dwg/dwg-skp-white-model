@@ -4,12 +4,12 @@ import os
 import sys
 
 HERE = Path(__file__).resolve().parent
-for directory in (HERE / "runtime", HERE / ".deps"):
-    if directory.is_dir():
-        sys.path.insert(0, str(directory))
-for directory in reversed(os.environ.get("DWG_SKP_DEPENDENCIES", "").split(os.pathsep)):
-    if directory:
+dependencies = os.environ.get("DWG_SKP_DEPENDENCIES", "").split(os.pathsep)
+dependencies.append(str(HERE / ".deps"))
+for directory in reversed(dependencies):
+    if directory and Path(directory).is_dir():
         sys.path.insert(0, directory)
+sys.path.insert(0, str(HERE / "runtime"))
 
 from dwg_semantic.pipeline import main
 

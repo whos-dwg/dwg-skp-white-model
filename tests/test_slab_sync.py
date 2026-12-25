@@ -61,6 +61,17 @@ def test_whole_slab_outer_and_hole_change_only_replaces_that_slab(tmp_path):
     after=apply_slab(c,p)
     assert build_model_sync_plan(c['doc'],native(c,rows),after)['status']=='up_to_date'
 
+@pytest.mark.parametrize('roof',[False,True])
+def test_existing_floor_or_overhead_parent_is_preserved_without_a_generic_slab_container(tmp_path,roof):
+    c=slab_case(tmp_path,hole=False,roof=roof)
+    next(r for r in c['live']['containers']if r['entity_id']=='entity:40')['name']='overhead_slab'if roof else'floor_slab'
+    rows=deepcopy(c['raw']['entities']);rows[-1]=rectangle('F1',-1000,-1000,31000 if roof else 8000,5000)
+    plan=build_model_sync_plan(c['doc'],native(c,rows),c['live'])
+    slabs=[r for r in plan['create']if r['category']=='slab']
+    assert len(slabs)==1 and slabs[0]['parent_entity_id']=='entity:40'
+    assert not plan['create_containers']
+
+
 def test_delete_slab_source_removes_only_slab(tmp_path):
     c=slab_case(tmp_path);rows=[r for r in c['raw']['entities']if r['handle']not in ('F1','H1')]
     p=build_model_sync_plan(c['doc'],native(c,rows),c['live'])

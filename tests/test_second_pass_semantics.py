@@ -6,14 +6,13 @@ is a list of {code, source_entity_ids, ...}, never a substitute for a candidate.
 from __future__ import annotations
 
 import copy
-from pathlib import Path
 import unittest
 
+from dwg_semantic import default_rules_path
 from dwg_semantic.classifier import load_rules
 from dwg_semantic.plan_recognition import recognize_plan
 from dwg_semantic.slabs import prepare_slab_review
 
-ROOT=Path(__file__).resolve().parents[1]
 
 
 def point(x,y,z=0):
@@ -44,7 +43,7 @@ def crossed_frame(key="frame",z=0):
 class SecondPassSemantics(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.rules=load_rules(ROOT/"config/default_rules.json")
+        cls.rules=load_rules(default_rules_path())
 
     def auto(self,document,**kwargs):
         return recognize_plan(document,self.rules,{},**kwargs)

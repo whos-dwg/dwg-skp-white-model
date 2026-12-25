@@ -155,7 +155,7 @@ def test_apply_requires_fresh_re_read_before_any_remote_call():
 
 def test_valid_fresh_read_is_passed_to_existing_narrow_apply_bridge():
     p=plan();calls=[]
-    with patch('dwg_semantic.sketchup_live._require_current_bridge'),patch('dwg_semantic.sketchup_live._call',side_effect=lambda *a,**kw:calls.append((a,kw))or{'status':'applied'}):
+    with patch('dwg_semantic.sketchup_live._require_current_bridge',return_value={}),patch('dwg_semantic.sketchup_live._call',side_effect=lambda *a,**kw:calls.append((a,kw))or{'status':'applied'}):
         result=apply_live_repair_plan(p,confirmation_sha256=p['plan_sha256'],current_selection=cad())
     assert result['status']=='applied' and calls[0][0][0]=='apply_live_repair'
 

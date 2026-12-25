@@ -148,7 +148,7 @@ class SlabContactsTests(unittest.TestCase):
         base = [material(), material("WALL", "architectural_wall"), {"id": "REF", "mode": "reference", "source_layer": "metal", "points": [[0, 0], [10, 0]]}]
         result = self.resolve(base)
         self.assertEqual(base[-2:], result["groups"][-2:])
-        self.assertEqual(["WALL", "REF"], result["audit"]["untouched_component_ids"])
+        self.assertEqual(["REF", "WALL"], result["audit"]["untouched_component_ids"])
 
     def test_cutters_unused_by_targets_are_not_audited_as_used(self):
         slabs = [rc_material(), rc_material("FAR", shape=footprint(10000, 10000))]
@@ -239,8 +239,14 @@ class SlabContactsTests(unittest.TestCase):
         result = self.resolve([original])
         self.assertEqual(original["geometry_modifier_provenance"], result["groups"][0]["geometry_modifier_provenance"]["prior_geometry_modifier_provenance"])
 
-    def test_wall_column_or_slab_cannot_be_selected_even_with_scope_override(self):
-        for category in ["architectural_wall", "structural_wall", "column", "slab"]:
+    def test_verticals_require_explicit_scope_and_slabs_remain_forbidden(self):
+        for category in ["architectural_wall", "structural_wall", "column", "lintel"]:
+            with self.subTest(category=category):
+                base = [material(category=category)]
+                self.assertTrue(self.resolve(base, config=cut_config())["blockers"])
+                result = self.resolve(base, config=cut_config(target_categories=[category]))
+                self.assert_exact_material(base, [rc_material()], result)
+        for category in ["slab", "reference"]:
             with self.subTest(category=category):
                 base = [material(category=category)]
                 for config in [cut_config(), cut_config(target_categories=[category])]:

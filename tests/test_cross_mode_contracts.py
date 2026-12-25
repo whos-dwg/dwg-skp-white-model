@@ -10,6 +10,40 @@ from test_modeling import rectangle, decisions
 from test_slab_modeling import decisions as slab_decisions, document, footprint, system, zone
 
 
+def _uniform_precision_fixture(grid):
+    from test_edge_aligned_risers import box, zone as source_zone, edge_aligned_fixture
+    doc, config = edge_aligned_fixture([source_zone("low", box(0, 0, 500.0045, 1000), -600)])
+    system_config = config["systems"][0]
+    system_config["assembly_mode"] = "whole_uniform_thickness"
+    system_config["step_risers"]["geometry_precision_mm"] = grid
+    return doc, config
+
+
+@pytest.mark.parametrize("control", ["top", "bottom"])
+def test_uniform_precision_normalizes_source_and_gross_heightfield(control):
+    from dwg_semantic.modeling import validate_slab_payload
+    doc, config = _uniform_precision_fixture(.05)
+    if control == "bottom":
+        config["systems"][0]["boundary_control"] = control
+    slabs = prepare_slabs(doc, config)
+    assert slabs["blockers"] == []
+    recipe = slabs["groups"][0]["evidence"]["construction_recipe"]
+    assert recipe["boundary_control"] == control
+    for audit in (slabs["slab_audit"], recipe["gross_source_audit"]):
+        record, = audit["geometry_precision"]
+        assert record["max_boundary_change_mm"] == .05
+        assert record["max_vertex_displacement_mm"] == pytest.approx(.0045)
+        assert record["source_noded_original_groups"]
+        assert record["source_overlay"]["algorithm"] == "common_noded_planar_faces"
+    assert validate_slab_payload(slabs) == []
+
+
+@pytest.mark.parametrize("grid", [.2, -.01, True])
+def test_uniform_default_top_rejects_invalid_precision(grid):
+    slabs = prepare_slabs(*_uniform_precision_fixture(grid))
+    assert "slab_geometry_precision_invalid" in {issue["code"] for issue in slabs["blockers"]}
+
+
 def test_unique_handle_reference_override_is_consistent_with_final_source_accounting():
     first=rectangle("source:instance:AA")
     first.update(handle="AA",source_handle="AA")

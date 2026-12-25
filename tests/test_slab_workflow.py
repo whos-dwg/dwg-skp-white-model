@@ -1,7 +1,7 @@
 import copy
-from pathlib import Path
-import tempfile
 import unittest
+
+import pytest
 
 from dwg_semantic.modeling import _json_hash
 from dwg_semantic.pipeline import WorkflowError,_read,_write,review_job,approve_job,digest_file,build_job
@@ -9,13 +9,11 @@ from dwg_semantic.slab_workflow import attach_slab_job
 
 
 class SlabRevisionWorkflowTests(unittest.TestCase):
+    @pytest.fixture(autouse=True)
+    def work_directory(self, tmp_path):
+        self.root = tmp_path
+
     def setUp(self):
-        root=Path(__file__).resolve().parents[1]/'work/slab-workflow-tests'
-        root.mkdir(parents=True,exist_ok=True)
-        self.temp=tempfile.TemporaryDirectory(dir=root)
-        self.root=Path(self.temp.name)
-        self.assertEqual(self.root.resolve().parent,root.resolve())
-        self.addCleanup(self.temp.cleanup)
         source=self.root/'fixture.dwg'
         source.write_bytes(b'slab workflow source identity fixture')
         self.parent=self.root/'approved-base';self.parent.mkdir()
@@ -66,9 +64,13 @@ class SlabRevisionWorkflowTests(unittest.TestCase):
         self.config['systems'][0].update(default_thickness_mm=None,thickness_policy='explicit_required')
         _write(self.configpath,self.config)
         review=self.attach()
-        self.assertTrue(review['blockers'])
-        self.assertTrue(_read(self.destination/'model.plan.json')['slab_audit'])
+        self.assertEqual('blocked', review['status'])
+        self.assertTrue(review['preflight_only'])
+        self.assertIn(('slab_value_requires_decision', 'decisions.slabs.systems[0].default_thickness_mm'),
+                      {(row['code'], row['field']) for row in review['blockers']})
+        self.assertEqual([], _read(self.destination/'model.plan.json')['groups'])
         with self.assertRaises(WorkflowError):approve_job(self.destination,confirmation='Fixture approval cannot invent missing dimensions',expected_review=review['review_sha256'])
+        self.assertFalse((self.destination/'approval.json').exists())
 
     def test_source_bound_review_exceptions_survive_attach_and_new_decision_wins(self):
         import shutil

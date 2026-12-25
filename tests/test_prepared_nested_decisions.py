@@ -1,21 +1,20 @@
 """Prepared contours must resolve the same source-bound metal decisions."""
-from pathlib import Path
 import copy
 import unittest
 
+from dwg_semantic import default_rules_path
 from dwg_semantic.classifier import classify_document,load_rules
 from dwg_semantic.modeling import prepare_model,_json_hash
 from dwg_semantic.prepared import validate_prepared
 from test_nested_curtain_accessories import fixture
 
-ROOT=Path(__file__).resolve().parents[1]
 METAL='4金属构件断面'
 
 
 class PreparedNestedDecisionTests(unittest.TestCase):
     def setUp(self):
         self.document=fixture(('A','B'))
-        self.classification=classify_document(self.document,load_rules(ROOT/'config/default_rules.json'))
+        self.classification=classify_document(self.document,load_rules(default_rules_path()))
         self.decisions={'default_height_mm':3950,'layer_mapping':{METAL:{'category':'reference'},'area':{'category':'reference'}},
                         'prepared_categories_by_primary_layer':{METAL:['curtain_accessory']},
                         'object_overrides':{

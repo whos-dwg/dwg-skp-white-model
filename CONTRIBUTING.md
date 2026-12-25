@@ -18,7 +18,7 @@ Python 幾何／契約測試可先獨立執行。原生測試可能另外需要 
 ## 修改位置
 
 - 核心修改在 `src/dwg_semantic/`。不要直接修改 `skills/dwg-layered-skp/scripts/runtime/` 後當成來源提交。
-- 通用分類設定在 `config/default_rules.json`；打包工具會同步至核心與技能內的規則檔。
+- 通用分類設定在 `src/dwg_semantic/config/default_rules.json`。打包工具會將這份規則複製到技能。
 - 特定來源的核定與修補存於該工作的 `decisions.json` 或外部 profile，不在通用演算法中加入特定 handle、絕對座標或固定案例數量。
 - SketchUp 端同步行為在 `skills/dwg-layered-skp/scripts/sketchup/dwg_live_repair_bridge.rb`，須維持資料契約與一次 Undo 的交易邊界。
 
@@ -53,7 +53,7 @@ Python 幾何／契約測試可先獨立執行。原生測試可能另外需要 
 .\.venv\Scripts\python.exe -m pytest tests/test_package_git_archive.py tests/test_sync_packaging.py tests/test_sync_launcher.py -q
 ```
 
-打包會更新共用 runtime、manifest 與同步技能的相依雜湊。同步技能不攜帶第二份 runtime。檢查 diff，確保只包含預期原始碼與發布副本；不要手改雜湊以略過檢查。
+打包會更新共用 runtime、manifest 與同步技能的相依雜湊。同步技能不攜帶第二份 runtime。建置產物由 Git 忽略。執行 `python tools/package_skill.py --zip dist` 會從暫存目錄建置成對 ZIP 與 SHA-256 校驗檔。使用 `install_skill.py --build` 可在暫存目錄重新建置後安裝。
 
 被雜湊的文字檔、Ruby 橋接器及產生的 JSON 一律以 UTF-8／LF 位元組輸出，再計算雜湊。`test_package_git_archive.py` 會由 CRLF 來源建立真實 Git commit 與 source ZIP，在解壓後驗證成對安裝，並確認改動檔案仍會遭到拒絕；執行環境需有 Git。發布前還須對實際候選 source ZIP 與技能 ZIP 解壓、成對安裝並從其他工作目錄執行 `--help`／`doctor`，不能只測打包前的工作目錄。
 

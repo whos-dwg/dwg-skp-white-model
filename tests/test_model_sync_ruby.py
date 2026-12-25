@@ -33,6 +33,8 @@ def observation(plan):
 def apply(tmp_path,c,p,**kwargs):
     return run_local(tmp_path,c['live'],None,plan=p,current_cad_model=observation(p),**kwargs)
 
+@pytest.mark.integration
+@pytest.mark.sketchup_ruby
 def test_global_read_proves_reference_edge_geometry_not_only_leaf_mesh(tmp_path):
     c=fixture(tmp_path);p=plan_for(c)
     c['live']['references'][0]['segments'][0][1][0]+=1
@@ -40,6 +42,8 @@ def test_global_read_proves_reference_edge_geometry_not_only_leaf_mesh(tmp_path)
     assert not r['accepted'] and r['code']=='MODEL_CONTEXT_CHANGED'
     assert r['operations']==[]
 
+@pytest.mark.integration
+@pytest.mark.sketchup_ruby
 def test_whole_mixed_plan_uses_one_verified_native_transaction(tmp_path):
     c=fixture(tmp_path);p=plan_for(c);r=apply(tmp_path,c,p)
     assert r['accepted'],r
@@ -47,23 +51,54 @@ def test_whole_mixed_plan_uses_one_verified_native_transaction(tmp_path):
     assert len(r['receipt']['removed'])==2 and len(r['receipt']['created'])==2
     assert r['receipt']['verified'] and r['receipt']['snapshot_mode']=='whole_model'
 
+@pytest.mark.integration
+@pytest.mark.sketchup_ruby
 def test_whole_noop_has_no_native_operation_or_undo(tmp_path):
     c=fixture(tmp_path);p=plan_for(c,False);r=apply(tmp_path,c,p)
     assert r['accepted'],r
     assert r['operations']==[] and r['receipt']['status']=='unchanged'
     assert r['receipt']['undo_operation']is None
 
+
+@pytest.mark.integration
+@pytest.mark.sketchup_ruby
+@pytest.mark.parametrize('changed',[False,True])
+def test_empty_source_reference_is_anchored_only_inside_a_real_sync(tmp_path,changed):
+    c=fixture(tmp_path)
+    reference=deepcopy(c['live']['references'][0])
+    reference.update(entity_id='entity:401',group_id='metadata-only-note',segments=[])
+    reference['provenance'].update(id='metadata-only-note',source_layer='QA-NOTE')
+    c['live']['references'].append(reference)
+    read=run_local(tmp_path,c['live'],None,mode='global')
+    assert read['accepted'],read
+    c['inspection']=read['inspection']
+    plan=plan_for(c,changed)
+    result=apply(tmp_path,c,plan)
+    assert result['accepted'],result
+    assert result['reference_anchor_counts']=={'entity:400':0,'entity:401':int(changed)}
+    assert result['references_after']==c['inspection']['references']
+    if changed:
+        assert result['receipt']['anchored_reference_entity_ids']==['entity:401']
+    else:
+        assert result['operations']==[]
+
+@pytest.mark.integration
+@pytest.mark.sketchup_ruby
 def test_whole_failure_aborts_transaction_without_committing(tmp_path):
     c=fixture(tmp_path);p=plan_for(c);r=apply(tmp_path,c,p,inject_face_failure=True)
     assert not r['accepted'],r
     assert r['operations']==['start','abort']
 
+@pytest.mark.integration
+@pytest.mark.sketchup_ruby
 def test_whole_noop_cannot_create_unused_category(tmp_path):
     c=fixture(tmp_path);p=plan_for(c,False);p['create_containers']=[{'entity_id':'new-category:curtain','name':'curtain','parent_entity_id':'entity:10'}]
     p=seal_live_repair_plan(p);r=apply(tmp_path,c,p)
     assert not r['accepted'] and r['code']=='INVALID_PLAN_CONTRACT'
     assert r['operations']==[]
 
+@pytest.mark.integration
+@pytest.mark.sketchup_ruby
 @pytest.mark.parametrize('kind',['stale','changed','selected','reused','missing'])
 def test_whole_bridge_independently_rejects_bad_cad_observation(tmp_path,kind):
     c=fixture(tmp_path);p=plan_for(c);o=observation(p)
@@ -76,6 +111,8 @@ def test_whole_bridge_independently_rejects_bad_cad_observation(tmp_path,kind):
     assert not r['accepted'] and r['code']==('CAD_MODEL_STALE'if kind in ('stale','reused')else'CAD_MODEL_CHANGED'),r
     assert r['operations']==[]
 
+@pytest.mark.integration
+@pytest.mark.sketchup_ruby
 def test_whole_fixed_roof_and_new_category_commit_through_production_bridge(tmp_path):
     from dwg_semantic.modeling_standard import FIXED
     c=fixture(tmp_path)

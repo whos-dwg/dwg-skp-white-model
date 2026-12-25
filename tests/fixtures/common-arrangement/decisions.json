@@ -1,0 +1,8 @@
+{
+  "source_sha256": "184f6db2895688fa4a032e7e03e676bbe9444b7a67a9e612b3c6d3afbe997fd3",
+  "settings": {
+    "precision_mm": 1e-06,
+    "coupled_wall_network_mode": "coupled",
+    "collinear_gap_repair_mm": 0
+  }
+}

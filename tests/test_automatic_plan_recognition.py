@@ -9,6 +9,7 @@ from shapely.affinity import rotate
 from shapely.geometry import LineString, Point, Polygon, box
 from shapely.ops import unary_union
 
+from dwg_semantic import default_rules_path
 from dwg_semantic.classifier import classify_document, load_rules
 from dwg_semantic.modeling import prepare_model
 from dwg_semantic.plan_geometry import SourceIndex, shape_of
@@ -63,7 +64,7 @@ def swing_arc(identity,center,start,end,path):
 
 class AutomaticPlanRecognitionTests(unittest.TestCase):
     def setUp(self):
-        self.rules=load_rules(ROOT/"config/default_rules.json")
+        self.rules=load_rules(default_rules_path())
 
     def recognize(self,document,**kwargs):
         return recognize_plan(document,self.rules,{},**kwargs)

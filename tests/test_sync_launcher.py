@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
@@ -16,11 +17,11 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 @pytest.fixture
-def installed_pair(tmp_path):
+def installed_pair(tmp_path, packaged_skills):
     parent = tmp_path / "portable-skills"
     for name in ("dwg-layered-skp", "dwg-skp-sync"):
         shutil.copytree(
-            ROOT / "skills" / name, parent / name,
+            packaged_skills / name, parent / name,
             ignore=shutil.ignore_patterns(".deps", "__pycache__", "*.pyc"),
         )
     cwd = tmp_path / "unrelated-working-directory"
@@ -64,7 +65,9 @@ def test_portable_help_exposes_sync_actions_without_initial_modeling(installed_p
     assert result.returncode == 0, result.stderr
     assert "dwg-skp-sync" in result.stdout
     assert "plan" in result.stdout and "apply" in result.stdout and "status" in result.stdout
-    assert "build" not in result.stdout and "approve" not in result.stdout
+    # Check actual commands, not prose such as "unapproved draft".
+    choices = {item.strip() for item in re.search(r'\{([^{}]+)\}', result.stdout).group(1).split(',')}
+    assert 'build' not in choices and 'approve' not in choices
     assert not list(cwd.iterdir())
 
 
@@ -77,9 +80,9 @@ def test_portable_sync_rejects_build_before_any_model_work(installed_pair):
     assert not list(cwd.iterdir())
 
 
-def test_missing_sibling_core_fails_without_falling_back_to_checkout(tmp_path):
+def test_missing_sibling_core_fails_without_falling_back_to_checkout(tmp_path, packaged_skills):
     parent = tmp_path / "skills"
-    shutil.copytree(ROOT / "skills/dwg-skp-sync", parent / "dwg-skp-sync")
+    shutil.copytree(packaged_skills / "dwg-skp-sync", parent / "dwg-skp-sync")
     cwd = tmp_path / "unrelated"
     cwd.mkdir()
     result = launch(parent, cwd, "doctor")
@@ -91,8 +94,10 @@ def test_missing_sibling_core_fails_without_falling_back_to_checkout(tmp_path):
 
 
 @pytest.mark.parametrize("relative", [
+    "scripts/dwg_to_skp.py",
+    "scripts/review_proposals.py",
     "scripts/runtime/dwg_semantic/__init__.py",
-    "scripts/runtime/dwg_semantic/sync.py",
+    "scripts/runtime/dwg_semantic/workflow/sync_cli.py",
     "scripts/sketchup/dwg_live_repair_bridge.rb",
     "scripts/runtime-manifest.json",
 ])

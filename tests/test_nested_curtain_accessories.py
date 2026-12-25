@@ -6,6 +6,7 @@ from pathlib import Path
 
 from shapely.geometry import Polygon
 
+from dwg_semantic import default_rules_path
 from dwg_semantic.classifier import _curtain_accessories, _nested_curtain_accessory_candidates, classify_document, load_rules
 from dwg_semantic.modeling import prepare_model
 
@@ -29,7 +30,7 @@ def fixture(paths=("A",), *, parent_layer="area", rotate=False):
 
 class NestedCurtainAccessoryTests(unittest.TestCase):
     def setUp(self):
-        self.rules = load_rules(ROOT / "config/default_rules.json")
+        self.rules = load_rules(default_rules_path())
 
     def candidates(self, document, existing=None):
         return _nested_curtain_accessory_candidates(document["resolved_instances"], existing or [], self.rules)

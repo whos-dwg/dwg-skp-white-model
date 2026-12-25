@@ -21,6 +21,9 @@ end
 module Sketchup
   class Group
     attr_accessor :audit_guid
+    def audit_attrs; @attrs.dup; end
+    def audit_attrs=(attrs); @attrs=attrs; end
+    def delete_attribute(_dictionary,key); @attrs.delete(key); end
     def local_points
       entities.flat_map do |item|
         if item.is_a?(Sketchup::Face)
@@ -51,10 +54,31 @@ module Sketchup
 end
 class AuditModel
   attr_accessor :active_path
+  attr_reader :committed_root_attrs
+  alias fixture_start_operation start_operation
+  alias fixture_commit_operation commit_operation
+  alias fixture_abort_operation abort_operation
+  def start_operation(*args)
+    @root_attrs_before=entities.first.audit_attrs
+    fixture_start_operation(*args)
+  end
+  def commit_operation
+    @committed_root_attrs=entities.first.audit_attrs
+    fixture_commit_operation
+  end
+  def abort_operation
+    fixture_abort_operation
+    entities.first.audit_attrs=@root_attrs_before
+  end
+  def undo_fixture
+    @before.each { |id,erased| @registry[id].erased=erased }
+    (@registry.keys-@before_ids).each { |id| @registry[id].erased=true }
+    entities.first.audit_attrs=@root_attrs_before
+  end
 end
 
 module Geom
-  Transformation = AuditTransform
+  Transformation = AuditTransform unless const_defined?(:Transformation)
 end
 module AuditPrimitiveIdentity
   def persistent_id; @audit_primitive_id ||= ($audit_primitive_id = ($audit_primitive_id || 100_000) + 1); end
@@ -68,12 +92,26 @@ end
 request=JSON.parse(File.read(ENV.fetch('DWG_AUDIT_REQUEST_FILE')))
 load ENV.fetch('DWG_AUDIT_BRIDGE')
 bridge=DWGLiveRepair::Bridge
+if request['mode']=='parent_contract'
+  results=request.fetch('cases').map do |item|
+    container=item.fetch('container').transform_keys(&:to_sym)
+    given=item.fetch('snapshot')
+    context={root: given.fetch('root').transform_keys(&:to_sym),
+             protected_entities: given.fetch('protected_entities',[]).map { |row| row.transform_keys(&:to_sym) }}
+    args=[container,item.fetch('row')]
+    args += [item.fetch('plan'),context] unless bridge.method(:assembly_parent_matches?).arity == 2
+    {name: item.fetch('name'), parent_matches: bridge.send(:assembly_parent_matches?,*args)}
+  end
+  JSON.generate({results: results, operations: [], scope: 'production parent metadata guard only; no model operation'})
+else
 snapshot=request.fetch('fixture')
 model=AuditModel.new(snapshot)
 root_data=snapshot.fetch('root')
 root=model.register(Sketchup::Group.new(root_data.fetch('entity_id').split(':').last.to_i,'DWG model',{
   'schema'=>'dwg-skp-model-v2','payload_sha256'=>root_data['payload_sha256'],
   'source_manifest'=>JSON.generate(root_data['source_manifest']),
+  'active_source_sha256'=>root_data['active_source_sha256'],
+  'active_source_version_guid'=>root_data['active_source_version_guid'],
   'tag_mapping'=>JSON.generate(root_data['tag_mapping'] || []),
   'source_tag_policy'=>root_data.fetch('source_tag_policy','effective'),
   'modeling_standard'=>(root_data['modeling_standard'] ? JSON.generate(root_data['modeling_standard']) : nil),
@@ -82,7 +120,8 @@ root=model.register(Sketchup::Group.new(root_data.fetch('entity_id').split(':').
 },root_data['world_transform']))
 model.entities << root
 snapshot.fetch('containers').each do |row|
-  group=model.register(Sketchup::Group.new(row['entity_id'].split(':').last.to_i,row['name'],{},row['world_transform'] || {}))
+  attrs=row['component_assembly'] ? {'component_assembly'=>JSON.generate(row['component_assembly'])} : {}
+  group=model.register(Sketchup::Group.new(row['entity_id'].split(':').last.to_i,row['name'],attrs,row['world_transform'] || {}))
   parent=model.registry[(row['parent_entity_id'] || root_data['entity_id']).split(':').last.to_i]
   group.parent=parent;parent.entities << group
 end
@@ -138,4 +177,18 @@ rescue StandardError => error
 end
 result['operations']=model.operations
 result['heavy_reads']=heavy
+if request['mode']=='apply' && result['accepted']
+  result['references_after']=bridge.send(:inspect_white_model)[:references]
+  result['reference_anchor_counts']=snapshot.fetch('references',[]).to_h do |row|
+    group=model.registry[row['entity_id'].split(':').last.to_i]
+    [row['entity_id'],group.entities.grep(Sketchup::ConstructionPoint).length]
+  end
+  if request['simulate_undo']
+    result['committed_root_attrs']=model.committed_root_attrs
+    result['root_context_after']=bridge.send(:inspect_white_model_context)[:root]
+    model.undo_fixture
+    result['after_undo']=bridge.send(:inspect_white_model_global)
+  end
+end
 JSON.generate(result)
+end

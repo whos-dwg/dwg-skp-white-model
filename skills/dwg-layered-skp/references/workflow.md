@@ -2,6 +2,8 @@
 
 以下命令相對於本 skill 目錄，也可從任何工作目錄呼叫 scripts/dwg_to_skp.py 的絕對路徑。每份來圖建立新的 --job 資料夾，不將既有交付作為暫存。
 
+建模期間一律使用正式 CLI 及其產物。禁止閱讀 `src/` 或 `scripts/runtime/` 內部原始碼、撰寫臨時幾何／繪圖腳本（`prepare-*.py`、`trace-*.py`、`render-*.py` 等）、搬用 `work/` 裡的舊手寫腳本或直接編輯 `decisions.json`。需要查命令或欄位時使用 `--help`、`schema` 與本包參考文件。
+
 ## 工作預設與覆寫順序
 
 使用者已採納以下白模工作預設：可定位到板域內有界區域的折線／叉號樓板符號先按開口處理，特例再改；樓板名義厚度預設200 mm，特殊構造可覆寫；柱牆依平面示意判讀；既有可追溯的輪廓修補流程沿用。這些是使用者的建模偏好，200 mm不是通用法規或來源圖面已明示的結構尺寸。
@@ -18,7 +20,7 @@
 python scripts/dwg_to_skp.py doctor
 ```
 
-- Python 3.11+、Shapely 2.x 及其 NumPy 依賴。可安裝專案套件，或在本 skill scripts/.deps 放置相符 Python 版本的套件；亦可用 DWG_SKP_DEPENDENCIES 指定套件目錄。
+- Python 3.11+、Shapely 2.x、Matplotlib 3.8+ 及其依賴。可安裝專案套件，或在本 skill scripts/.deps 放置相符 Python 版本的套件。亦可用 DWG_SKP_DEPENDENCIES 指定套件目錄。
 - DWG／DXF：本機 AutoCAD Core Console 與相符 .NET SDK。抽取器來源包含於 runtime 的 adapters。引擎或 SDK 不可用時保留具體診斷，JSON 接續流程仍可使用。
 - SKP：本機 SketchUp C API。可用 SKETCHUP_API_DLL 指定 SketchUpAPI.dll。寫出及讀回均在同一主執行緒執行。
 
@@ -26,11 +28,17 @@ python scripts/dwg_to_skp.py doctor
 
 ## 1. 接收與解析
 
+inspect 或提出新尺寸前，先讀專案 current／adopted 入口並執行 [現行基底選用](job-workflow.md#現行基底選用) 的 `select-base`。核適用方案／意圖、來源／參照、核定及 QA；沿用有效同案參數與已採用更正，無適用基底才進下列 inspect。明示重建／重新判讀依本次指示選擇重用層級，不能回交舊成品。
+
 ```powershell
 python scripts/dwg_to_skp.py inspect D:/Incoming/architect.dwg --job D:/Models/job-001
+python scripts/dwg_to_skp.py source-report D:/Models/job-001 --output D:/Models/job-001/source-evidence
+python scripts/dwg_to_skp.py triage D:/Models/job-001 --from-report D:/Models/job-001/source-evidence --include-underside
+python scripts/dwg_to_skp.py propose-slab D:/Models/job-001 --output D:/Models/job-001/slab-draft
+python scripts/dwg_to_skp.py render-preview D:/Models/job-001 --output D:/Models/job-001/draft-preview
 ```
 
-來源為 unitless 或正規化 JSON 沒有可信單位時，先確認，再用 --unit mm、cm、m 或 inch 指定。此參數代表來源幾何單位，不是輸出顯示格式。程式正規化為 mm 並記錄倍率。
+來源為 unitless 或正規化 JSON 沒有可信單位時，依 [第一輪清單](operating-guidance.md#第一輪集中判讀並取得決策) 集中確認。已有可信依據才以 `--unit mm`、`cm`、`m` 或 `inch` 指定來源幾何單位，程式正規化為 mm 並記錄倍率。
 
 inspect 即使回傳 blocked 仍保留判讀資料，先讀具體 blocker。產物：
 
@@ -39,12 +47,14 @@ inspect 即使回傳 blocked 仍保留判讀資料，先讀具體 blocker。產�
 | document.json | 幾何、來源、原始／有效圖層與抽取診斷 |
 | classification.json | 分類、證據及未分類清單 |
 | layers.json | 全部考慮物件的圖層、類型、來源及候選用途 |
-| decisions.json | 可編輯的本次圖層決策及單件覆寫 |
+| decisions.json | CLI 維護的本次圖層決策及單件覆寫 |
 | model.plan.json | 候選幾何，尚未核定 |
 | review.md / review.svg | 使用者核定摘要及彩色平面 |
 | review.json | 預覽狀態、阻擋項目及版本雜湊 |
 
 ### 已接入的自動平面辨識
+
+辨識與原生預檢依完整實際輸入重用計算，只重算失效的相依網域／來源／構件；檢查圖另驗磁碟實檔雜湊。來源新鮮度、全域完整性及最終存檔重讀不因快取省略。設定與限制見 [原生預檢與差異重算](recognition-preflight.md)。
 
 新 `inspect` 會由同一份正規化來源執行底層辨識；其後 `review` 會按當版來源與辨識決策重算。另輸出 `recognition.json`、`recognition.md`、`recognition-plan.svg`、可切換構件的 `recognition.html`，有繪圖依賴時加上整合與核心區PNG。這些檔案納入review雜湊；牆柱、四側帷幕、樓板孔與門上段共用同一組候選ID，不分開拼成互相遺漏的圖。
 
@@ -68,11 +78,11 @@ python scripts/dwg_to_skp.py recognition-check D:/Models/job-001 --reference D:/
 
 每個放置實例保留來源檔SHA、完整entity_id、instance_path、raw handle、原始／插入／有效圖層及世界XY；來源ID、候選ID、顯示順序與模型分件數分開。逐來源記錄已建模、被父件涵蓋、參考、排除或具體待解原因，不以有Tag或物件總數當完整性證明。巢狀葉件不能被父層reference無聲略過；同形多次放置也不能合成一個來源。保留曲線近似誤差、HATCH真邊界與unsupported類型／圖層盤點；缺抽取欄位先補抽取，不把它寫成原圖沒有資訊。
 
-RC 樓板先執行 `slab-review <job> --output <新資料夾>` 主動判讀。新工作直接在 `decisions.slabs` 完成板域、標高、降板、留洞及厚度，與建築構件一併 review／approve／build；牆柱與全高帷幕所需的上方板底未齊，不得先核定一個任意牆高的無板方案。只有已有核定建築工作時，才用 `slab-attach <原核定job> --to <新job> --slab-decisions <json>` 建立獨立修訂，原模型不覆寫。樓梯整間含平台已固定，作用板沿用有明確來源的候選證據／exact-ID決策，或以 `slabs.stair_opening_bindings` 將完整候選ID綁到實際system IDs；已能證明的不重問，缺作用板時只列該缺項，不向所有相交上下板默扣。欄位例、門檻及成模契約見 [RC 樓板流程](rc-slabs.md)。
+RC 樓板用 `propose-slab`（或 `slab-review --propose`）盤點整板封閉孔隙、X 井道、樓梯及電梯，取得編號提案與可選補丁。新工作以 CLI 補丁完成 `slabs` 的板域、標高、降板、留洞及厚度，與建築構件一併審查。上方板底缺項須先處理。既有核定建築工作可用 `slab-attach <原核定job> --to <新job> --slab-decisions <json>` 建立獨立修訂。樓梯整間含平台，優先沿用可證明的作用板，或以 `slabs.stair_opening_bindings` 把完整候選 ID 綁至實際作用板 ID。只在作用板確實不明時列入同一份決策清單。[RC 樓板流程](rc-slabs.md)
 
 ## 2. 修改決策並更新預覽
 
-在工作資料夾 decisions.json 修改圖層設定，保留 inspect 產生的 source_sha256。以下為欄位範例，數值不能當作新圖面預設：
+使用 `batch-decide JOB --plan PLAN.json` 一次預覽或套用多項操作。用 `schema SECTION --job JOB` 取得綁定本版的補丁範本，或由批次命令、樓板提案和 `underside-project` 匯出補丁，用 `edit-decisions JOB --patch-json PATCH.json` 套用。以下是補丁所引用的欄位示例，尺寸須依各案來源。
 
 ```json
 {
@@ -105,10 +115,15 @@ RC 樓板先執行 `slab-review <job> --output <新資料夾>` 主動判讀。�
 - 防火門／防火捲簾只排除3D本體，仍解析其2D門框、洞口及門檻；不能刪掉整層來源或將整個來源圖塊無條件排除，導致宿主牆未開洞或功能域界線遺失。
 - 多來源圖層共同形成構件時，保留 source_layers 並在決策中指定 primary_source_layer，不任選第一層。
 - 已核對的來源材料彼此重疊時，可在本案material_partition明列enabled=true、priority_categories及reason，依使用者確認的材料優先序扣除重疊；不可默設通用優先序。只分配同一來源、同一Z區間的材料，保存原／分配後輪廓、差帳與覆蓋來源；總材料聯集與孔不變，分斷後各段仍獨立群組。兩側門肢材質不同時，只有宿主幾何及高度均已證明，才以該開口的lintel_primary_source_layer指定實際宿主圖層作門上段主要Tag，其餘來源仍保留；此選擇也列入當版預覽，不能以Tag選擇補造宿主。
+  `priority_categories` 排的是材料類別，陣列較前者先處理，不是圖層順序。同一處理區間內，同類候選按當時 `id` 的字串遞增順序處理，不按輸入列序或數字編號大小；先占材料保留交集，後件扣除已占部分。交集沿先占件的分類及主要Tag，預設將另一件的來源IDs／圖層／handles與追溯合併保留，後件剩餘部分沿自身Tag。須在當輪預覽核對實際Tag及來源；不以改ID或自造priority欄位強迫歸屬，本設定沒有同類逐件手選優先序。
+  若明確要求保留既有 owner 的主要來源，可另列 `preserve_owner_source_bindings: [{"owner_component_id":"column-candidate","candidate_id":"new-wall-candidate","reason":"已核定只扣新材料，保留既有來源"}]`，只作用於這些真實同 Z 交集配對；未列配對沿用原來源合併。
+  此選項保留owner的主要來源、另存實際交集覆蓋，不改上述類別／ID的幾何優先序。
+  被扣來源改存 `partition_source_coverage` 的原構造／來源與實際交集，歸帳會從當前構造重算並核實實材，不把洞或無關來源算成覆蓋。整模依賴仍納入被扣來源。具有正式 `native_line_faces_v1` 家族構造的配對可重放舊／新原始材料與 partition，支援局部／整模差異及無 index 的未變比較；格式與能力邊界見[選定原線網材料域](native-source-families.md)。只有歷史成品輪廓的配對仍需來源綁定重審，不能扁平化回主要來源。未選舊案與無關新增沿既有流程。
 - source_tag_policy: effective 只對圖塊內 Layer 0 採有效圖層；其他原始圖層仍保留。original 使用字面原圖層，Layer 0 內容會共用其對應 Tag。
 - 父圖塊與每個子 LINE／ARC／輪廓都要保存原始圖層、有效圖層及完整實例路徑。父層與子層若暗示不同構件類別，先列「父層推定／子件證據／局部影響」給使用者確認；Tag 的 Layer 0 繼承規則不是構件語意衝突的裁決規則。
 - 傾斜或非平面來源預設阻擋。只有使用者明確接受平面投影時，才指定 project_to_xy: true 或核定新的 footprint，並在摘要保留來源 Z。floor_datum_m 可指定本層地坪絕對標高；base_z_mm 為該基準下的相對高度。
 - final_source_accounting從全部已放置葉幾何反查實際最終材料／洞口，不能僅列source ID便算覆蓋。未成模來源若本次明確列參考或排除，可在source_dispositions[完整entity_id]提供status="reference"或"exclude"及reason；未知ID、無理由的排除或無實際材料涵蓋仍阻擋。此欄不取代父子層衝突裁決或提供構件高度。
+  `source_dispositions` 是歸帳處置，不改raw來源的分類。`object_overrides[候選ID]` 的 `category="reference"` 加非空字串reason只處理該候選；`object_overrides[完整來源ID]` 的同類設定才停止該raw來源的獨立成模嘗試。raw仍是opening時，其本身的footprint等守門仍適用。僅在已確認該來源只作2D時對齊raw角色，保留原source disposition與仍有效的共享實體／開口／合法構造貢獻；未知用途仍為null／待答，不一律轉reference清阻擋。詳見[共同幾何契約](common-geometry.md)。
 - 一條已用作材料依據的來源線，若只有部分支撐實體、其餘為已展示並確認不成模的短線，可逐ID使用source_dispositions的status="reference"、scope="unmodeled_remainder"及實際reason。這不宣稱原線全長已覆蓋：稽核仍列完整原長、實際未覆蓋長及其參考決策。不得只因未覆蓋便自動套用，也不能用此欄合理化漏建未知材料、改孔或未證明的宿主；無現存材料來源關聯時此scope無效。
 
 ```powershell
@@ -117,7 +132,13 @@ python scripts/dwg_to_skp.py review D:/Models/job-001
 
 review.json 的 blocked 需先解決。ready_for_confirmation 表示可以請使用者核定，尚未取得核定。圖與文字均綁定本次雜湊。
 
-多物件共同形成牆體時，可使用經測量重建的複合輪廓：`review <job> --prepared-plan <json>`。輸入須為 dwg-skp-model-v2，綁定本次文件、分類及決策雜湊；每件保留真實 source_entity_ids、主要與完整來源圖層、輪廓修補證據。decisions.json 的 prepared_categories_by_primary_layer 明列本次核定材料範圍（圖層名稱對應允許類別陣列）。驗證器檢查來源、圖層、類別、實際核定高度及全類別體積重疊；此介面不授予核定，也不在寫出階段修補。具體數值依本次決策，不採案例常數。輪廓檔另納入版本雜湊。若使用者已明確授權完成該方案的輪廓閉合與宿主檢查，沿用這項授權；若用途、範圍或尺寸因此改變，再確認受影響內容。
+多物件共同形成牆柱或帷幕時，可提供綁定本次來源的 dwg-skp-model-v2 複合輪廓。每件保留全部真實 source_entity_ids、主要與完整來源圖層及輪廓修補證據；prepared_categories_by_primary_layer 明列本次材料範圍。此介面不授予核定，也不在寫出階段修補。
+
+新案含樓板、板底收高或扣材時，使用 `review <job> --prepared-base-plan <base.json>`。輸入必須是尚未套用樓板／收高／扣材的純建築基底，不含 slab 群組、wall_under_roof_audit、base_component_cut_audit 或 native_base。先以正式 runtime 的 `prepared_base_decisions(decisions)` 取得基底決策上下文，再用 `_json_hash` 填入基底的 decisions_digest；document_digest、classification_digest 仍綁完整當次輸入。原始單件高度放在 decisions.prepared_base_height_rules，與成模後的 component_height_rules 分開；未指定單件規則的構件仍按已有的全域／門上段高度檢查，不能藉此補未知尺寸。
+
+正式入口先驗基底來源、Tag、類別、幾何、高度與完整性，再從該基底重算當版 RC、收高和扣材，將同一基底傳給完整 prepared 驗證器獨立重算；最後仍做全部固定規範與原生預檢。基底原檔另列入 review／approve／build 的輸入雜湊，任何來源、分類或有效基底決策變更皆須重建對應基底。純建築基底的驗證不是最終模型核定。已套用 RC 的完整候選不可作為它自己的可信基底，也不可混用 --prepared-plan 或既有 RC／選取開口修訂基底。
+
+無 RC 組合的完整 prepared 候選仍使用 `review <job> --prepared-plan <json>`；已有核定建築工作的 RC 修訂沿用 slab-attach。具體數值依本次決策，不採案例常數。已明確授權的閉合與宿主檢查可沿用；用途、範圍或尺寸因此改變時，展示受影響內容再確認。
 
 修補保存原始／修補輪廓、端點或共享邊依據、位移／材料變化與來源ID；在review前完成，writer不另發明補線。沿用已授權的閉合、去重與宿主檢查，不把每次可追溯修補變成新的確認題；超出來源界限、改變用途或擴大範圍時才展示差異。數值共同精度與語意接線分開記錄，不能把案例的固定容差當通用預設。
 
@@ -152,7 +173,7 @@ python scripts/dwg_to_skp.py opening-selection-attach D:/Models/job-001 `
 
 ## 3. 保存真實核定
 
-先展示預覽與摘要，收到使用者明確同意後，將實際原話與 review.json 中的 review_sha256 傳入：
+先用 `review` 確認逐孔處置、原生幾何預檢和零阻擋。再用 `render-preview JOB --3d --output JOB` 產生當版平面及 3D 白模。將工作根目錄中兩張圖的檔名寫入 `presentation-files.json` 的 `files`，再執行 `review` 並採用最新零阻擋的 `review_sha256`。兩項均就緒才展示並請求最終核定。收到同意後，將實際原話和當版雜湊傳入下列命令。
 
 ```powershell
 python scripts/dwg_to_skp.py approve D:/Models/job-001 --review-sha256 <本次預覽雜湊> --confirmation <使用者實際確認原話>
@@ -170,7 +191,7 @@ python scripts/dwg_to_skp.py build D:/Models/job-001
 
 預設輸出 delivery/model.skp，可用 --output 指定新的 SKP 路徑，不覆寫既有交付。輸出後實際重讀，確認來源 Tag、群組、屬性、Untagged 幾何、封閉性、座標、高度、體積與洞口。delivery_qa.json 保存結果與核定關係。
 
-同目錄輸出 model.overview.svg／model.plan.svg，以及可用渲染器產生的 PNG。這些圖來自實際重新讀入的 SKP。逐項 QA 另保存為 model.skp.qa.json，失敗時保留診斷，不保留通過交付狀態。
+交付前一律開啟 `build` 自動產生的 `<stem>.delivery_overlay.png`，並讀 `delivery_qa.json` 的來源／重開件數與差異。逐項檢查樓板外緣、穿透孔、宿主開口及材料差異，疑點未解時先修訂。模型總覽、平面與另存的 `model.skp.qa.json` 提供重開模型細節。
 
 預覽從重讀結果製作。QA 失敗時保留診斷以修訂，不宣稱模型完成。
 

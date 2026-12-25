@@ -163,22 +163,68 @@ def test_new_unbound_opening_does_not_get_ignored_or_fill_existing_wall(tmp_path
     with pytest.raises(LiveRepairError,match='淨空'):
         build_model_sync_plan(c['doc'],native(c,[*c['raw']['entities'],poly('D1',500,1000,'A-DOOR')]),c['live'])
 
-def test_known_opening_cutter_updates_width_and_preserves_confirmed_height(tmp_path):
-    c=case(tmp_path);host=c['live']['entities'][0];parts=[]
-    c['raw']['entities'].append(poly('D1',500,1100,'A-DOOR'))
+
+@pytest.mark.parametrize('changed',[False,True])
+def test_initial_build_window_reference_is_a_bound_cut_not_a_new_curtain(tmp_path,changed):
+    c=case(tmp_path);host=c['live']['entities'][0]
+    c['raw']['entities'].append(poly('WIN1',500,1000,'A-WINDOW'))
     c['doc']=normalized_model(native(c),c['doc'])
-    key=c['doc']['entities'][-1]['entity_id']
-    for n,(x0,x1,z,h,role)in enumerate([(0,500,0,3000,'side'),(1600,4000,0,3000,'side'),(500,1600,2100,900,'lintel')]):
-        row=deepcopy(host);row.update(entity_id=f'entity:{200+n}',group_id=f'opening/{role}/{n}',base_z_mm=z,height_mm=h)
-        row['footprint']={'outer':[[x0,0],[x1,0],[x1,200],[x0,200]],'holes':[]};row['volume_mm3']=(x1-x0)*200*h
+    opening=c['doc']['entities'][-1]['entity_id']
+    parts=[]
+    for n,(x0,x1,z,h,role)in enumerate([(0,500,0,3000,'side'),(1500,4000,0,3000,'side'),
+                                       (500,1500,0,900,'sill'),(500,1500,2100,900,'lintel')]):
+        row=deepcopy(host);row.update(entity_id=f'entity:{200+n}',group_id=f'window/{role}/{n}',base_z_mm=z,height_mm=h)
+        row['footprint']={'outer':[[x0,0],[x1,0],[x1,200],[x0,200]],'holes':[]}
+        row['volume_mm3']=(x1-x0)*200*h
         row['provenance'].update(id=row['group_id'],outer=deepcopy(row['footprint']['outer']),base_z_mm=z,height_mm=h,
-            opening_ids=['known-door'],opening_part_role=role,selection_opening_source_entity_ids=[key])
+                                  opening_ids=[opening],opening_part_role=role)
         parts.append(row)
     c['live']['entities']=parts+c['live']['entities'][1:]
-    rows=[*c['raw']['entities'][:-1],poly('D1',600,900,'A-DOOR')]
-    p=build_model_sync_plan(c['doc'],native(c,rows),c['live']);after=applied_snapshot(c,p)
-    assert sum(r['volume_mm3']for r in after['entities']if r['category']=='architectural_wall')==4000*200*3000-900*200*2100+4000*200*3000
-    assert build_model_sync_plan(c['doc'],native(c,rows),after)['status']=='up_to_date'
+    c['live']['references']=[{'entity_id':'entity:400','group_id':opening,'provenance':{
+        'category':'opening','mode':'reference_edges','source_entity_ids':[opening],'source_handles':['WIN1']}}]
+    rows=deepcopy(c['raw']['entities'])
+    if changed:rows[-1]=poly('WIN1',600,800,'A-WINDOW')
+    if changed:
+        # Historical leaf labels, without a source-bound opening replay recipe,
+        # cannot prove the role of a changed leaf that spans old sill and side.
+        before = deepcopy(c['live'])
+        with pytest.raises(LiveRepairError, match='沒有唯一可證明的既有開口角色'):
+            build_model_sync_plan(c['doc'], native(c, rows), c['live'])
+        assert c['live'] == before
+        return
+
+    plan=build_model_sync_plan(c['doc'],native(c,rows),c['live'])
+    assert all(row['category']!='curtain' for row in plan['create'])
+    assert plan['status']=='up_to_date' and plan['targets']==[] and plan['create']==[]
+
+
+def test_known_opening_cutter_updates_width_and_preserves_confirmed_height(tmp_path):
+    from shapely.geometry import box
+    from dwg_semantic.sync_decisions import resolve_job_context
+    from test_closed_opening_source_contract import fixture, occupancy
+    from test_common_arrangement_sync import current_native
+
+    c = fixture(tmp_path)
+    current = deepcopy(c['doc'])
+    opening = next(row for row in current['entities'] if row['handle'] == 'opening')
+    for point in opening['vertices_world']:
+        if point['x'] == 2040:
+            point['x'] = 2165
+    observation = current_native(current)
+    observation['native_extract']['database']['insunits'] = c['doc']['database']['insunits']
+    context = resolve_job_context(c['job'], c['doc'], c['state'])
+
+    plan = build_model_sync_plan(c['doc'], observation, c['state'], decision_context=context)
+    after = applied_snapshot({'live': c['state']}, plan)
+    cut = box(1170, 310, 2165, 490)
+    assert occupancy(after['entities'], 2129).intersection(cut).area < 1e-6
+    assert occupancy(after['entities'], 2130).intersection(cut).area == pytest.approx(cut.area)
+    assert sum(row['volume_mm3'] for row in after['entities']) == pytest.approx(
+        (4500 + 3300) * 180 * 3370 - cut.area * 2130
+    )
+    repeat = build_model_sync_plan(c['doc'], observation, after, decision_context=context)
+    assert repeat['status'] == 'up_to_date' and repeat['targets'] == repeat['create'] == []
+
 
 def test_changed_ambiguous_door_jamb_is_blocked_instead_of_using_old_opening(tmp_path):
     c=case(tmp_path);host=c['live']['entities'][0]

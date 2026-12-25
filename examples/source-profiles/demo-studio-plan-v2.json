@@ -1,0 +1,15 @@
+{
+  "schema": "dwg-source-profile-v1",
+  "profile_id": "plan",
+  "organization": {"id": "demo-studio", "name": "Synthetic Studio", "kind": "studio"},
+  "version": "2.0.0",
+  "description": "Synthetic revised naming convention, coexisting with version 1.0.0.",
+  "layer_semantics": {
+    "architectural_wall_add": ["glob:S2-AW-*"],
+    "structural_add": ["glob:S2-RC-*"],
+    "reference_add": ["glob:S2-ANNO-*"]
+  },
+  "symbol_conventions": [
+    {"id": "plan-door", "meaning": "door_opening", "layer_patterns": ["glob:S2-DR-*"], "entity_types": ["INSERT", "BLOCK_REFERENCE", "LINE", "ARC", "LWPOLYLINE", "POLYLINE"]}
+  ]
+}

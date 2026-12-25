@@ -4,6 +4,7 @@ import math
 import unittest
 from pathlib import Path
 
+from dwg_semantic import default_rules_path
 from dwg_semantic.classifier import classify_document, load_rules
 from dwg_semantic.geometry import Segment, entity_segments, merge_collinear
 
@@ -57,7 +58,7 @@ class GeometryTests(unittest.TestCase):
         self.assertEqual(segments[0].p2, (0, 1))
 
     def test_curve_chords_survive_minimum_length_filter(self) -> None:
-        rules = load_rules(ROOT / "config/default_rules.json")
+        rules = load_rules(default_rules_path())
         arc = {"type": "ARC", "handle": "CURVE", "owner_block": "*Model_Space", "layer": "A-WALL",
                "center": {"x": 0, "y": 0}, "radius": 100,
                "start_angle": 0, "end_angle": math.pi / 2}
@@ -67,7 +68,7 @@ class GeometryTests(unittest.TestCase):
         self.assertEqual(len(result["components"]["architectural_walls"]), len(before))
 
     def test_exact_provenance_survives_repeated_merges(self) -> None:
-        rules = load_rules(ROOT / "config/default_rules.json")["geometry"]
+        rules = load_rules(default_rules_path())["geometry"]
         original = [Segment((0, 0), (1000, 0), "A+1", "WALL+A"),
                     Segment((1000, 0), (2000, 0), "B", "WALL+B")]
         first = merge_collinear(original, rules)
@@ -81,7 +82,7 @@ class GeometryTests(unittest.TestCase):
             segments += entity_segments({"type": "LINE", "source_handle": "CHILD", "source_handles": ["CHILD"],
                                          "instance_path": f"ROOT{index}", "layer": "WALL",
                                          "start_world": {"x": 0, "y": 0}, "end_world": {"x": 1000, "y": 0}})
-        rules = load_rules(ROOT / "config/default_rules.json")["geometry"]
+        rules = load_rules(default_rules_path())["geometry"]
         merged = merge_collinear(segments, rules)
         self.assertEqual(merged[0].source_handles, ["ROOT1/CHILD", "ROOT2/CHILD"])
 

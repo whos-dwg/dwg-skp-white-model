@@ -1,34 +1,41 @@
 ---
 name: dwg-skp-sync
-description: Sync CAD changes to the open source-bound SketchUp white model. With a CAD selection, update that local scope; with an actual empty selection, compare the complete CAD and SKP and update only changed walls, columns, curtains, source-bound openings and whole slabs, including bound holes and drop zones. Use for dwg-skp-sync,「同步我目前選取的牆」or whole-model delta sync. Initial modeling and explicit batch rebuilds use dwg-layered-skp.
+description: Sync CAD changes to the open source-bound SketchUp white model. A CAD selection normally scopes the update. Empty selection or a newer DWG save triggers a whole-model comparison. Sync covers walls, columns, curtains, source-bound openings and whole slabs with bound holes and drop zones. Use for dwg-skp-sync,「同步我目前選取的牆」or whole-model delta sync. Initial modeling and explicit batch rebuilds use dwg-layered-skp.
 ---
 
-# dwg-skp-sync
+# 同步目前開啟的來源綁定白模
 
-使用 `dwg-skp-sync` 或 `$dwg-skp-sync` 同步到目前開啟的來源綁定白模。有 CAD 選取時維持局部同步；實際沒有選取時比對整模，只改有差異的構件。這是 skill 呼叫名稱，不代表新增 Codex 原生斜線命令。
+使用 `python scripts/dwg_skp_sync.py` 加上下表參數。JOB 指與目前 SKP 綁定的工作目錄。先確認 CAD 文件、SKP GUID／路徑與編輯狀態。
 
-## 日常執行
+日常使用 `dwg-skp-sync sync JOB`（或 `python scripts/dwg_skp_sync.py sync JOB`）。它依即時來源與意圖綁定定位 SKP、讀取 CAD、列出差異並詢問 `[y/N]`。有多個符合的視窗時，以 `--port` 指定。先看計畫可加 `--dry-run`，已有本次套用授權可加 `--yes`。確認後會重讀 CAD，內容相符才套用，計畫與收據存於 JOB 的 `.sync-runs`。
 
-1. 以本技能的 `scripts/dwg_skp_sync.py` 執行已發布動作；`status` 檢查橋接能力。局部需要 `partial_snapshot_version: 1.0`，整模需要 `whole_model_sync_version: 1.0` 及 `slab_sync_version: 1.0`。缺能力就停止，不擅自改模式。`doctor` 僅檢查本機；日常同步不改引擎、不重裝、不跑開發測試。
-2. 從目前 SKP 根屬性的來源路徑／雜湊、使用者已指定的工作資料夾辨識既有 `document.json`；核對同一主 DWG 與參照，不修改原始來源、核定或交付。缺工作資料時列出缺項，不重建整棟、不偽造正規化文件。
-3. 除明示 `remove_wrong` 外，用 AutoCAD 唯讀 `cad_inspect_selection(include_vertices=true)` 保存真實完整 Pickfirst 快照，須在30秒內。不篩選、不把缺少快照當作沒有選取。
-4. 有選取時讀 [局部同步流程](references/live-repair.md)，沿用既有四種動作與局部網格讀取。直牆改長／重畫用 `--live-cad-geometry --auto-match-position`；複合牆用已確認的 `--wall-system-scope-json`。套用前再次真實讀取完整選取，使用 `--current-selection-json`。
-5. 真實 `EMPTY_SELECTION`、數量0且完整時讀 [整模同步流程](references/whole-model-sync.md)。`plan` 預設自動路由，完整讀取目前 CAD 記憶體與 SKP；檢查差異數量及 `snapshot_mode: whole_model`。套用前用 `cad-read` 再完整重讀，使用 `--current-cad-model-json`。`up_to_date` 的驗證收據為 `unchanged`，不產生 Undo。
-6. 計畫寫入新的操作資料夾；核對實際來源、目標、輪廓、孔洞與高度。既有同步授權涵蓋該模式及範圍時可繼續；只有缺尺寸、歧義或超出授權範圍才詢問。檔案／模型／選取漂移就停止重讀，不重放舊計畫，不改時間冒充新讀取。
-7. 回報實際收據、變更件數、Undo 名稱與 `model_saved: false`、`new_skp_created: false`。`receipt_persistence_error` 表示模型可能已提交，保留結果並停止，不能重試套用。未完成必要驗證不能宣稱成功。
+單步同步有 Pickfirst 時取局部快照，空選取、`--mode model` 或 `Ctrl+S` 改變主 DWG 基準時取完整快照。局部直牆新輪廓可用 `--live-cad-geometry --auto-match-position`。需手動指定兩次快照，或有較細的局部設定時，沿用下表的 `plan`／`apply`。
 
-## 必須保留的邊界
+| 次序 | 命令與決策 |
+|---|---|
+| 1．查環境 | `doctor` 查本機依賴與宣告能力。 |
+| 2．辨識模型 | `status --context` 唯讀取得目前模型、來源、意圖與 modified／葉件編輯狀態。 |
+| 3．定位基底 | 需定位 job 時用 `select-base SOURCE --current POINTER --task live-sync --live-snapshot SNAPSHOT`。以實際開啟模型綁定為準。 |
+| 4．確認同步範圍 | `preflight JOB --task geometry-sync`。已採用漏件走 repair-missing 並指定來源 ID。新增採用意圖走 intent-revision，轉 revise、review 與預覽核定。 |
+| 5．規劃 | `plan_allowed=true` 後依 `selection_required` 讀取完整、新鮮的 Pickfirst。以 `plan JOB --output PLAN` 加上該模式的參數建立計畫。明示 remove_wrong 以 SKP 明選來源葉件為準。 |
+| 6．套用 | `apply PLAN --confirm-sha256 SHA --receipt RECEIPT` 加上該模式的新讀取參數。核對收據、實際件數、Undo 名稱及儲存狀態。 |
 
-- 只處理 `dwg-layered-skp` 生成並保有 `DWG_LAYERED_SKP` 來源屬性的白模。來源、根座標、唯一宿主／目標、模型 GUID/path、實際幾何簽章及固定規範 marker 都由共用核心核對。
-- 未儲存的 CAD 新輪廓另記 live revision；原始 `document.json`、來源雜湊及核定資料保持不變。只接受唯一的來源關係或符合世界座標／方向／厚度／重疊／定位條件的目標，不用最近距離選牆、不平移或吸附新 CAD 幾何。
-- 牆系完整選取要逐物件分派已支援角色；保留內腔、門洞與過梁，設備管線保持參考。門洞淨高來自已確認構件與實際過梁，不採2D門線Z。固定規範的牆柱與全高帷幕仍按實際板底收高，缺證據時停止。
-- 整模以唯一來源實例對應既有構件，處理新增／修改／刪除，保留未變件。既有可追溯開口保留淨空；新門窗或已變的模糊側界需局部確認。整片樓板可按已綁定外框、孔洞及降板決策更新；頂板改高時，相關牆柱按更新後實際板底一起收高，合併為一次 Undo。樓板局部選取仍不支援；缺孔洞角色、作用板或標高綁定時停止，不猜樓層與高度。樓梯、設備、未綁定註記與參考線保持原樣，不反向改寫 CAD。
-- 微小幾何可有局部放大與葉群組逆縮放；實際體積及底面三角網格以世界座標回讀。只建立一筆可復原交易，驗證後提交，失敗整筆 abort；不自動儲存、不換模、不重啟、不重建整棟、不碰未授權構件。
+## 兩步式選取分流
 
-## 入口、相依與資料
+- **有選取**。用 `cad_inspect_selection(include_vertices=true)` 讀取 30 秒內完整選取。局部直牆改長／重畫可加 `--live-cad-geometry --auto-match-position`。套用前重讀完整選取，傳入 `--current-selection-json FRESH`。明示 remove_wrong 的目標與刪除條件見[局部動作](references/live-repair.md)。
+- **實際空選取**。只有完整 EMPTY_SELECTION 且數量為零才走整模。比對當前 CAD 記憶體及 SKP 全部幾何，只更新有差異的支援構件。套用前執行 `cad-read JOB --output FRESH`，傳入 `--current-cad-model-json FRESH`。缺快照、截斷或讀取失敗立即停止。
+- **DWG 已存檔變更**。`--mode auto` 即使有 Pickfirst 也整模比對，`--mode selection` 會阻擋。前檢若顯示 `saved_source_pending: true`，可以直接規劃整模。確認同檔、單位及 XREF 後才允許推進基準，未支援來源依 ID／圖層處理或走 revise。
 
-`dwg_skp_sync.py` 是薄入口，提供 `doctor`、`status`、`cad-read`、`plan`、`apply` 與維護用 `install-bridge`。它驗證同層 `dwg-layered-skp` 的發布雜湊，共用其 runtime、Shapely 與 Ruby 橋接器，不載入對方整套建模流程。`--mode auto` 是日常路由；`--mode model` 仍須真實空選取。`--full-model` 是舊版局部計畫的完整讀取診斷，並非整模同步開關。整模即時 CAD 讀取目前使用 Windows AutoCAD 2026 與已安裝 .NET 8 SDK，離線編譯隨包唯讀器；不改安全設定。
+## 硬性契約
 
-[同步資料契約](references/sync-contract.md) 說明兩種讀取、漂移檢查與安裝相依。局部模式仍用每次重建的世界外框與輕量清單，不讀取遠端完整網格；整模模式確實掃描完整幾何。均不依賴持久網格快取。來源葉件內仍在編輯時停止，分類容器可保持開啟；不自動切換編輯狀態。
+- plan／apply 共用單份計畫信封，以 plan_sha256 綁定模型、來源、目標、建立內容與寫入政策。套用前重驗來源／參照、CAD 觀察與 SKP 身分及幾何。漂移須重新規劃。
+- 刪除限已授權的唯一目標。整模須有完整 CAD 證據證明來源已移除；局部不得擴及未授權構件或修改樓板。
+- 幾何變更與存檔基準推進一起提交為一筆 Undo。驗證失敗整筆 abort。幾何與基準均相同時回傳 unchanged。不存檔、不建新 SKP、不換模、不反寫 CAD。
+- 收據若含 receipt_persistence_error，模型可能已提交，停止並保留結果，不重試 apply。
+- 同步只共用已驗證的核心 runtime，絕不載入初建組裝器。工作檔診斷、草稿與歷史收據均不能取代即時實讀或授權。
 
-使用範例：`$dwg-skp-sync 同步我目前在 AutoCAD 選取的牆到目前開啟的 SketchUp 白模，保留既有門洞，其他構件不動。`
+## 按需閱讀
+
+- 能力、計畫欄位、阻擋與錯誤處置見[同步契約](references/sync-contracts.md)。
+- 選取與完整命令見[局部同步](references/live-repair.md)、[整模同步](references/whole-model-sync.md)。
+- 工作版本、決策與索引見[共用決策](references/decisions-and-index.md)。

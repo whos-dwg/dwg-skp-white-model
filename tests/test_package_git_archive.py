@@ -25,10 +25,13 @@ def load_tool(name):
 def seed(repo, newline, reverse=False):
     files = {
         ".gitattributes": "* text=auto eol=lf\n",
-        "config/default_rules.json": '{"rules": []}\n',
+        ".gitignore": (ROOT / ".gitignore").read_text(encoding="utf-8"),
+        "src/dwg_semantic/config/default_rules.json": '{"rules": []}\n',
         "src/dwg_semantic/__init__.py": '"""Synthetic package."""\n',
         "src/dwg_semantic/sync.py": "def main():\n    return 0\n",
         "src/dwg_semantic/adapters/Fixture.cs": "// synthetic adapter\nclass Fixture {}\n",
+        "skills/dwg-layered-skp/scripts/dwg_to_skp.py": "# core launcher\n",
+        "skills/dwg-layered-skp/scripts/review_proposals.py": "# proposals\n",
         "skills/dwg-layered-skp/SKILL.md": "---\nname: dwg-layered-skp\n---\n",
         "skills/dwg-layered-skp/scripts/sketchup/dwg_live_repair_bridge.rb": "# synthetic bridge\nVERSION = 1\n",
         "skills/dwg-skp-sync/SKILL.md": "---\nname: dwg-skp-sync\n---\n",
@@ -72,7 +75,7 @@ def test_checkout_newlines_and_file_creation_order_produce_identical_pinned_byte
     assert pinned_files(*first) == pinned_files(*second)
 
 
-def test_git_archive_from_crlf_checkout_keeps_pair_installable_and_rejects_tampering(tmp_path):
+def test_git_archive_from_crlf_checkout_keeps_pair_installable_and_rejects_tampering(tmp_path, monkeypatch):
     if not shutil.which("git"):
         pytest.skip("Git is needed to verify actual source archive normalization")
     repo = tmp_path / "repo"
@@ -82,7 +85,7 @@ def test_git_archive_from_crlf_checkout_keeps_pair_installable_and_rejects_tampe
         return subprocess.run(["git", "-C", str(repo), *args], check=True, capture_output=True)
 
     git("init", "--quiet")
-    git("-c", "core.autocrlf=false", "add", ".gitattributes", "config", "src", "skills")
+    git("-c", "core.autocrlf=false", "add", ".gitignore", ".gitattributes", "src", "skills")
     git("-c", "user.name=Release regression", "-c", "user.email=release-regression@example.invalid",
         "-c", "commit.gpgsign=false", "commit", "--quiet", "-m", "Synthetic release")
     archive = tmp_path / "source.zip"
@@ -93,15 +96,20 @@ def test_git_archive_from_crlf_checkout_keeps_pair_installable_and_rejects_tampe
     assert not (extracted / ".git").exists()
     core = extracted / "skills/dwg-layered-skp"
     sync = extracted / "skills/dwg-skp-sync"
-    assert all(b"\r\n" not in content for content in pinned_files(core, sync).values())
+    assert not (core / "scripts/runtime").exists()
+    assert not (core / "scripts/runtime-manifest.json").exists()
+    assert not (sync / "scripts/core-dependency.json").exists()
     installer = load_tool("install_skill")
     installer.ROOT = extracted
     installer.SOURCE = core
+    monkeypatch.setattr(installer.package_skill, "ROOT", extracted)
     installed = tmp_path / "installed"
     installer.install(installed / "dwg-layered-skp", dry_run=False)
     installer.install(installed / "dwg-skp-sync", skill="dwg-skp-sync", dry_run=True)
     result = installer.install(installed / "dwg-skp-sync", skill="dwg-skp-sync", dry_run=False)
-    assert result["shared_core"]["verified_files"] == 5
+    assert result["shared_core"]["verified_files"] == 7
+    assert all(b"\r\n" not in content for content in pinned_files(
+        installed / "dwg-layered-skp", installed / "dwg-skp-sync").values())
     changed = installed / "dwg-layered-skp/scripts/runtime/dwg_semantic/sync.py"
     changed.write_bytes(changed.read_bytes() + b"# changed after installation\n")
     with pytest.raises(ValueError, match="file differs"):

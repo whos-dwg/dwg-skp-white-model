@@ -69,6 +69,15 @@ def test_partial_roof_coverage_needs_source_projection_not_a_global_height_guess
     assert any(row.get('code')=='fixed_standard_underside_coverage_required'for row in payload['blockers'])
 
 
+def test_disconnected_uncovered_roof_regions_remain_a_blocker_instead_of_crashing():
+    doc,config=fixture()
+    payload=_draft_payload(doc,{},config)
+    payload['wall_under_roof_audit']['changes'][0]['cap_regions'].append({
+        'coverage':'uncovered','footprint':{'parts':[footprint(0,0,10,10),footprint(30,0,10,10)]}})
+    result=enforce_standard_payload(doc,payload,config,{})
+    assert any(row.get('code')=='fixed_standard_underside_coverage_required'for row in result['blockers'])
+
+
 def test_full_stair_enclosure_includes_platform_not_the_smaller_step_locator():
     outer=footprint(0,0,5000,4000,holes=[[[200,200],[4800,200],[4800,3800],[200,3800]]])
     walls=[{'id':'wall-room','source_entity_ids':['wall-room'],'footprint':outer}]

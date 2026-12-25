@@ -17,6 +17,7 @@ import os
 from pathlib import Path
 import subprocess
 import sys
+import tempfile
 from unittest.mock import patch
 
 import pytest
@@ -120,15 +121,27 @@ def plan_add(source, *, doc=None, picked=None, live=None):
 
 def run_ruby(request):
     """Execute production Ruby in a fresh standalone process, never the live app."""
+    from embedded_ruby import ruby_libraries
     install=Path(os.environ.get("DWG_AUDIT_RUBY_HOME","C:/Program Files/SketchUp/SketchUp 2021"))
-    if not list(install.glob("*ruby*.dll")):
+    if not ruby_libraries(install):
         pytest.skip("Environment layer R unavailable: isolated installed Ruby DLL not found")
+    from dwg_semantic.live_repair import LiveRepairError, pack_live_repair_plan
+    plan = request.get("plan", {})
+    if (request.get("mode") in (None, "digest") and isinstance(plan, dict)
+            and plan.get("schema") == "dwg-skp-live-repair-plan-v1"
+            and "canonical_body_json" not in plan):
+        try:
+            request = {**request, "plan": pack_live_repair_plan(plan)}
+        except LiveRepairError:
+            pass  # Keep invalid fixtures intact so Ruby can reject them.
     env=dict(os.environ)
-    env.update(DWG_AUDIT_REQUEST=json.dumps(request,ensure_ascii=False,separators=(",",":")),
-               DWG_AUDIT_BRIDGE=os.environ.get("DWG_TEST_BRIDGE",str(ROOT/"skills/dwg-layered-skp/scripts/sketchup/dwg_live_repair_bridge.rb")),
+    env.update(DWG_AUDIT_BRIDGE=os.environ.get("DWG_TEST_BRIDGE",str(ROOT/"skills/dwg-layered-skp/scripts/sketchup/dwg_live_repair_bridge.rb")),
                PYTHONIOENCODING="utf-8")
-    completed=subprocess.run([sys.executable,str(HERE/"embedded_ruby.py"),str(HERE/"ruby_bridge_adapter.rb")],
-                             cwd=HERE,env=env,capture_output=True,text=True,encoding="utf-8",errors="replace",timeout=20)
+    with tempfile.TemporaryDirectory(prefix='dwg-ruby-request-')as directory:
+        path=Path(directory)/'request.json';path.write_text(json.dumps(request,ensure_ascii=False,separators=(',',':')),encoding='utf-8')
+        env.pop('DWG_AUDIT_REQUEST',None);env['DWG_AUDIT_REQUEST_FILE']=str(path)
+        completed=subprocess.run([sys.executable,str(HERE/"embedded_ruby.py"),str(HERE/"ruby_bridge_adapter.rb")],
+                                 cwd=HERE,env=env,capture_output=True,text=True,encoding="utf-8",errors="replace",timeout=20)
     assert completed.returncode==0, f"Ruby adapter failed before assertion: {completed.stdout}\n{completed.stderr}"
     return json.loads(completed.stdout.strip().splitlines()[-1])
 

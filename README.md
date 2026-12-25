@@ -1,10 +1,12 @@
 # DWG → SKP White Model
 
+> Stage3 來源診斷／編修介面見[正式資料契約與範例](docs/workflow-data-contract-v1.md)。
+
 **把建築平面整理成可核定、保留來源圖層、可追溯的 SketchUp 白模。**
 
 Reviewable DWG/DXF to source-layered SketchUp models, with CAD-driven updates to an existing white model.
 
-![Python 3.11+、套件 0.2.1、原生流程 Windows](docs/assets/badges.svg)
+![Python 3.11+、套件 0.3.0、原生流程 Windows](docs/assets/badges.svg)
 
 [快速開始](#quickstart) · [建模流程](#modeling) · [同步流程](#sync) · [架構](docs/ARCHITECTURE.md) · [貢獻指南](CONTRIBUTING.md) · [發布資料](docs/PUBLISHING.md)
 
@@ -12,7 +14,7 @@ Reviewable DWG/DXF to source-layered SketchUp models, with CAD-driven updates to
 
 建築來圖的圖層、圖塊與標註方式各不相同。這個專案把來源解析、構件判讀、人工核定與原生檔驗證分成明確步驟，讓牆、柱、帷幕、開口與 RC 樓板都有可查的來源與決策。構件可獨立編輯，Tag 保留原 CAD 圖層，構件分類另存於群組與屬性。
 
-目前套件版本為 `0.2.1`，以 **v0.2.1 Pre-release** 提供先行驗證；原生流程以 Windows、本機 AutoCAD 與 SketchUp 為主。
+目前套件版本為 `0.3.0`，以 **v0.3.0 Pre-release** 提供先行驗證；原生流程以 Windows、本機 AutoCAD 與 SketchUp 為主。
 
 ## 目錄
 
@@ -43,7 +45,7 @@ Reviewable DWG/DXF to source-layered SketchUp models, with CAD-driven updates to
 
 初次建模使用 [dwg-layered-skp](skills/dwg-layered-skp/SKILL.md)。既有來源白模的局部或整模同步使用 [dwg-skp-sync](skills/dwg-skp-sync/SKILL.md)，兩者共用同一份 Python 核心。
 
-從 v0.2.0 升級時，請使用 v0.2.1 的成對技能包，先更新核心，再更新同步技能；此版修正 GitHub 下載後同步入口的清單雜湊失配。
+升級時請使用同版本的成對技能包（v0.3.0），先安裝核心 `dwg-layered-skp`，再安裝同步技能 `dwg-skp-sync`。v0.3.0 引入圖學優先平面辨識、官方 `propose-slab` 樓板／孔位自動提案、2D/3D 預覽與交付重開原圖疊圖、認證多視窗同步、預編譯 CAD reader 快取及建置期打包。
 
 需要成對技能包時，可前往[下載與安裝說明](downloads/README.md)，並以附帶的 SHA-256 校驗檔核對下載結果。
 
@@ -54,11 +56,11 @@ Reviewable DWG/DXF to source-layered SketchUp models, with CAD-driven updates to
 |---|---|
 | Python | `3.11+` |
 | 幾何核心 | `Shapely >=2.0,<3`，由 pip 安裝其相依套件 |
-| 檢視圖，選用 | `matplotlib >=3.8`，對應 `review` 額外依賴 |
-| DWG／DXF 解析 | 本機 AutoCAD Core Console、相符 .NET SDK／參考組件；目前抽取器目標為 `net8.0-windows` |
+| 核定預覽與交付疊圖 | `matplotlib >=3.8` |
+| DWG／DXF 解析 | 本機 AutoCAD Core Console、相符 .NET SDK／參考組件。抽取器依安裝的 CAD 執行階段與 `dotnet --list-sdks` 選擇 `net8.0-windows` 或 `net10.0-windows`，可用 `DWG_SKP_DOTNET_TFM` 指定。 |
 | 原生 SKP 寫出與讀回 | 可載入的 SketchUp C API，即 `SketchUpAPI.dll` |
 | 即時同步 | 開啟 AutoCAD 與來源綁定的 SketchUp 白模，並載入專用 Ruby 橋接器 |
-| 整模即時 CAD 讀取 | 目前使用 Windows AutoCAD 2026 與已安裝的 .NET 8 SDK |
+| 整模即時 CAD 讀取 | Windows AutoCAD 2026／2025 與相符 .NET SDK。AutoCAD 2026 Update 1.2 起使用 .NET 10，較早的 2026 版本與 AutoCAD 2025 使用 .NET 8。 |
 
 已有抽取 JSON 時可先做解析與判讀，不需執行 AutoCAD。實際 SKP 寫出、讀回及即時同步仍各自需要原生環境。AutoCAD、SketchUp 與其 SDK／執行階段需另外取得，本倉庫不隨附這些商用軟體。
 
@@ -83,14 +85,14 @@ py -3 -m venv .venv
 # 需要 PNG 檢查圖時再安裝
 .\.venv\Scripts\python.exe -m pip install -e ".[review]"
 
-.\.venv\Scripts\python.exe skills/dwg-layered-skp/scripts/dwg_to_skp.py doctor
-.\.venv\Scripts\python.exe skills/dwg-skp-sync/scripts/dwg_skp_sync.py doctor
+.\.venv\Scripts\dwg-layered-skp.exe doctor
+.\.venv\Scripts\dwg-skp-sync.exe doctor
 ```
 
 `doctor` 供檢查依賴與路徑；同步入口的 `doctor` 不連線應用程式。橋接器是否已載入要另外執行 `status`。缺少原生依賴時，可先用合成 JSON 範例檢查判讀流程：
 
 ```powershell
-.\.venv\Scripts\python.exe skills/dwg-layered-skp/scripts/dwg_to_skp.py inspect `
+.\.venv\Scripts\dwg-layered-skp.exe inspect `
   examples/synthetic-plan.json --job work/demo-001
 ```
 
@@ -110,7 +112,7 @@ py -3 -m venv .venv
 ### 1. 解析與檢查來源
 
 ```powershell
-.\.venv\Scripts\python.exe skills/dwg-layered-skp/scripts/dwg_to_skp.py inspect `
+.\.venv\Scripts\dwg-layered-skp.exe inspect `
   D:/Incoming/plan.dwg --job D:/Models/job-001
 ```
 
@@ -121,11 +123,11 @@ py -3 -m venv .venv
 在工作目錄的 `decisions.json` 補齊材料用途、輪廓、宿主、開口、板域與標高等決策，保留原本的來源雜湊。先提出 RC 樓板判讀：
 
 ```powershell
-.\.venv\Scripts\python.exe skills/dwg-layered-skp/scripts/dwg_to_skp.py slab-review `
+.\.venv\Scripts\dwg-layered-skp.exe slab-review `
   D:/Models/job-001 --output D:/Models/slab-review-001
 
 # 完成 decisions.json 與 decisions.slabs 後更新整體方案
-.\.venv\Scripts\python.exe skills/dwg-layered-skp/scripts/dwg_to_skp.py review D:/Models/job-001
+.\.venv\Scripts\dwg-layered-skp.exe review D:/Models/job-001
 ```
 
 `blocked` 須先解決具體缺項；`ready_for_confirmation` 表示方案已可供使用者核定。欄位及覆寫方式見[完整流程](skills/dwg-layered-skp/references/workflow.md)與 [RC 樓板契約](skills/dwg-layered-skp/references/rc-slabs.md)。
@@ -139,10 +141,10 @@ $review = Get-Content D:/Models/job-001/review.json -Raw | ConvertFrom-Json
 if ($review.status -ne "ready_for_confirmation") { throw "請先解決 review 的阻擋項目" }
 $confirmation = Read-Host "輸入使用者對目前預覽的實際確認原話"
 
-.\.venv\Scripts\python.exe skills/dwg-layered-skp/scripts/dwg_to_skp.py approve `
+.\.venv\Scripts\dwg-layered-skp.exe approve `
   D:/Models/job-001 --review-sha256 $review.review_sha256 --confirmation $confirmation
 
-.\.venv\Scripts\python.exe skills/dwg-layered-skp/scripts/dwg_to_skp.py build D:/Models/job-001
+.\.venv\Scripts\dwg-layered-skp.exe build D:/Models/job-001
 ```
 
 預設輸出為工作目錄下的 `delivery/model.skp`。交付前須確認 `delivery_qa.json` 的狀態及實檔重新讀入結果。來源、決策或預覽改變時需重新核對；`revise --to <新工作目錄>` 可建立不沿用舊核定的版本。
@@ -153,7 +155,7 @@ $confirmation = Read-Host "輸入使用者對目前預覽的實際確認原話"
 同步限用本專案生成、保留 `DWG_LAYERED_SKP` 來源屬性的白模，並需要對應工作資料中的 `document.json`。任意手工 SKP 須先另行建立可信來源關係。
 
 ```powershell
-.\.venv\Scripts\python.exe skills/dwg-skp-sync/scripts/dwg_skp_sync.py status
+.\.venv\Scripts\dwg-skp-sync.exe status
 ```
 
 初次部署橋接器時，依[同步契約](skills/dwg-skp-sync/references/sync-contract.md)使用 `install-bridge`；安裝後由使用者重新開啟 SketchUp 載入。日常同步先檢查 `status`。
@@ -171,7 +173,7 @@ $confirmation = Read-Host "輸入使用者對目前預覽的實際確認原話"
 CLI 的局部規劃範例：`actual-selection.json` 必須來自 AutoCAD 的真實完整 Pickfirst 讀取，並符合契約的新鮮度要求。
 
 ```powershell
-.\.venv\Scripts\python.exe skills/dwg-skp-sync/scripts/dwg_skp_sync.py plan `
+.\.venv\Scripts\dwg-skp-sync.exe plan `
   D:/Models/job-001 --selection-json D:/Models/op-001/actual-selection.json `
   --action replace_from_cad --live-cad-geometry --auto-match-position `
   --output D:/Models/op-001/plan.json
@@ -228,7 +230,7 @@ CLI 的局部規劃範例：`actual-selection.json` 必須來自 AutoCAD 的真�
 <a id="development"></a>
 ## 開發與驗證
 
-主要原始碼在 `src/dwg_semantic/`；`skills/dwg-layered-skp/scripts/runtime/` 是供技能使用的發布副本。修改核心後以 `tools/package_skill.py` 更新副本與同步入口的相依雜湊。
+主要原始碼在 `src/dwg_semantic/`；`skills/dwg-layered-skp/scripts/runtime/` 是供技能使用的發布副本。執行 `python tools/package_skill.py` 可建置本機副本。以 `python tools/package_skill.py --zip dist` 輸出兩個發布 ZIP 與 SHA-256 校驗檔。`python tools/install_skill.py --build --target <安裝目錄>/dwg-layered-skp` 會在暫存目錄建置後安裝，接著以 `--skill dwg-skp-sync` 安裝配對的同步技能。
 
 ```powershell
 .\.venv\Scripts\python.exe -m pip install pytest PyYAML
@@ -236,13 +238,13 @@ $env:PYTHONPATH = (Resolve-Path src).Path
 .\.venv\Scripts\python.exe -m pytest tests -q
 ```
 
-部分測試需要 Ruby、SketchUp C API 或指定原生環境；請一併檢查 skipped／失敗原因。只跑 `unittest discover` 不會涵蓋所有 pytest 案例。完整測試、打包與安裝順序見[貢獻指南](CONTRIBUTING.md)，本次結果見 [v0.2.1 驗證紀錄](docs/VALIDATION.md)。
+部分測試需要 Ruby、SketchUp C API 或指定原生環境；請一併檢查 skipped／失敗原因。只跑 `unittest discover` 不會涵蓋所有 pytest 案例。完整測試、打包與安裝順序見[貢獻指南](CONTRIBUTING.md)，本次結果見 [v0.3.0 驗證紀錄](docs/VALIDATION.md)。
 
 完成上述合成範例的 `inspect` 後，可用其正規化文件單獨執行分類稽核：
 
 ```powershell
 .\.venv\Scripts\python.exe -m dwg_semantic.cli work/demo-001/document.json `
-  --rules config/default_rules.json --source-name synthetic-plan.json `
+  --rules src/dwg_semantic/config/default_rules.json --source-name synthetic-plan.json `
   --output work/classification-demo.json --report work/classification-demo.md
 ```
 
@@ -278,5 +280,5 @@ $env:PYTHONPATH = (Resolve-Path src).Path
 
 本專案採用 [MIT License](LICENSE)，版權署名為 `2026 whos-dwg`。公開版本包含程式、技能、測試、文件與合成範例；客戶圖面、實際專案模型、歷史案例及工作暫存不在發布範圍。第三方軟體與套件依各自授權提供。
 
-文件編排參考 [awesome-readme](https://github.com/matiassingers/awesome-readme) 收錄範例中常見的專案說明、視覺示範、安裝、使用、架構與貢獻資訊。幾何處理使用 [Shapely](https://github.com/shapely/shapely)，選用檢視圖使用 [Matplotlib](https://github.com/matplotlib/matplotlib)。
+文件編排參考 [awesome-readme](https://github.com/matiassingers/awesome-readme) 收錄範例中常見的專案說明、視覺示範、安裝、使用、架構與貢獻資訊。幾何處理使用 [Shapely](https://github.com/shapely/shapely)，核定預覽與交付疊圖使用 [Matplotlib](https://github.com/matplotlib/matplotlib)。
 

@@ -16,6 +16,7 @@ module Sketchup
   end
 end
 class AuditServer
+  def addr; ['AF_INET', $audit_bind.last, $audit_bind.first, $audit_bind.first]; end
   def listen(number); @backlog=number; end
   def closed?; @closed || false; end
   def close; @closed=true; end
@@ -27,27 +28,44 @@ end
 class AuditSocket
   attr_reader :output
   def initialize; @output=''; @closed=false; end
-  def write(text); @output << text; end
+  def write_nonblock(text); @output << text; text.bytesize; end
   def closed?; @closed; end
   def close; @closed=true; end
 end
+IO.define_singleton_method(:select) do |_readers,writers,_errors,timeout|
+  raise 'Dispatch must not block' unless timeout == 0
+  [[],writers,[]]
+end
 load ENV.fetch('DWG_AUDIT_BRIDGE')
 bridge=DWGLiveRepair::Bridge
-bridge.start
-bridge.stop
 bridge.define_singleton_method(:inspect_white_model) { {'synthetic'=>'inspect'} }
 bridge.define_singleton_method(:apply_live_repair) { |_params| {'synthetic'=>'apply'} }
 allowed=%w[health inspect_white_model apply_live_repair]
 forbidden=%w[eval ruby execute_script run_script save save_as delete_all]
-results={}
-(allowed+forbidden).each do |name|
-  socket=AuditSocket.new
-  request=JSON.generate({'request_id'=>'synthetic-'+name,'method'=>name,
-                         'params'=>{'script'=>'$audit_forbidden_executed=true'}})+"\n"
-  bridge.instance_variable_set(:@clients,{socket=>request})
-  bridge.send(:process_client,socket)
-  response=JSON.parse(socket.output)
-  results[name]={'ok'=>response['ok'],'code'=>response.dig('error','code'),'socket_closed'=>socket.closed?}
+directory = ENV.fetch('DWG_SKP_SESSION_DIR')
+raise 'Missing isolated session directory' if directory.empty?
+results = {}
+begin
+  raise 'Bridge startup failed' unless bridge.start
+  token = JSON.parse(File.read(File.join(directory, "skp-#{Process.pid}.json"))).fetch('token')
+  raise 'Missing session token' unless token.is_a?(String) && !token.empty?
+  %w[anonymous authenticated].each do |mode|
+    results[mode] = {}
+    (allowed + forbidden).each do |name|
+      socket = AuditSocket.new
+      request = {'request_id'=>'synthetic-'+name, 'method'=>name,
+                 'params'=>{'script'=>'$audit_forbidden_executed=true'}}
+      request['auth_token'] = token if mode == 'authenticated'
+      bridge.instance_variable_set(:@clients, {socket=>{request:JSON.generate(request)+"\n"}})
+      bridge.send(:process_client, socket)
+      raise 'Session token leaked in response' if socket.output.include?(token)
+      response = JSON.parse(socket.output)
+      results[mode][name] = {'ok'=>response['ok'], 'code'=>response.dig('error','code'),
+                             'socket_closed'=>socket.closed?}
+    end
+  end
+ensure
+  bridge.stop
 end
 root_results={}
 {'none'=>[], 'one'=>[Sketchup::Group.new('dwg-skp-model-v2')],

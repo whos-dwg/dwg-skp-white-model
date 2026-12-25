@@ -46,7 +46,7 @@ python scripts/dwg_skp_sync.py status
 
 ## 執行
 
-1. AutoCAD 開啟原工作同一主 DWG，實際選取正確來源物件並保持選取；用唯讀 `cad_inspect_selection(include_vertices=true)` 保存完整快照。
+1. 先執行[前置路徑判斷](sync-contract.md#動作前路徑判斷)，確認任務及當前文件／編輯／能力支援；通過後才在同一主 DWG 選取，並用唯讀 `cad_inspect_selection(include_vertices=true)` 保存完整快照。BEDIT／就地參照編輯或缺實例世界變換時保留原狀，不要求重選同一條不支援路線。
 2. SketchUp 開啟要直接修正的既有 SKP。`replace_from_cad` 若無法由來源 ID 唯一命中，進入群組層級並選取錯誤的白模葉群組；`remove_wrong` 必須這樣明選。
 3. 先建立不寫入的局部計畫。`plan` 預設使用局部網格讀取，`read_stats` 回報清單與完整網格件數。局部範圍在橋接器按真實外框擴大到完整來源目標／牆系，再納入鄰件與所有相關樓板；套用前再次從目前模型計算，變動即停止。只有明確的舊版診斷才用 `--full-model`。以下數值只示範命令形狀，不是尺寸預設：
 
@@ -86,6 +86,15 @@ python scripts/dwg_skp_sync.py plan D:/Models/job-001 `
 CAD選取讀取時間須在30秒內。規劃不修改任何模型；先核對唯一命中的原牆、長度差與其餘不變條件。套用前必須再次呼叫真實 CAD 選取讀取工具，另存新快照，不可只複製原JSON或更新時間。以 --current-selection-json 將第二次讀取傳給 apply；客戶端會重新核對同一圖、完整輪廓／圖層／選取雜湊及新鮮度，再交由橋接器核對SKP簽章並提交單筆Undo。CAD已變、未重讀、讀取過期或SKP已漂移皆停止。
 
 原生寫入器保留逆縮放葉件以避免微小來源邊被SketchUp合併時，即時讀回必須用目前世界座標的實際底面三角網與封閉mesh材積，不能把group.volume的局部放大材積當實際值；面環中零面積回折接縫也不靠buffer修形。這項讀回修正需更新Ruby橋接器，不改模型。當前模型有未儲存修改時，不得以重啟丟棄修改；經使用者授權的維護可在原視窗受限地重載本橋接器，或由使用者安排儲存後重啟。
+
+### 已保存共同契約的閉合門窗家族
+
+新初建具有 `source_planar_contract.method: native_closed_profiles_v1` 時，完整選取
+材料與已綁定的原生閉合門窗即可使用上述 `replace_from_cad --live-cad-geometry
+--auto-match-position`。已核角色及上下 Z 由同一來源契約承載，無須套用下面只接受
+LINE／Block 配對的 manual scope。缺任一必要開口會回報具體 source IDs；不能
+把洞改列參考或製造獨立 LINE handle。初建沒有該證據的歷史 SKP 不會自動升級。
+共同契約、宿主／精度失效及測試界線見 [共用幾何契約](../../dwg-layered-skp/references/common-geometry.md)。
 
 ### 已確認範圍的整組牆系
 

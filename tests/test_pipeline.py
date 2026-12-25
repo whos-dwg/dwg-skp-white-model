@@ -2,20 +2,21 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-import tempfile
 import unittest
 from unittest.mock import patch
+
+import pytest
 
 from dwg_semantic.pipeline import (WorkflowError, _read, _write, approve_job, build_job,
     digest_file, inspect_source, inventory_layers, review_job, revise_job, slab_review_job)
 
 
 class ApprovalWorkflowTests(unittest.TestCase):
+    @pytest.fixture(autouse=True)
+    def work_directory(self, tmp_path):
+        self.root = tmp_path
+
     def setUp(self):
-        temporary_root = Path(__file__).resolve().parents[1] / "work/pipeline-tests"
-        temporary_root.mkdir(parents=True, exist_ok=True)
-        self.temp = tempfile.TemporaryDirectory(dir=temporary_root)
-        self.root = Path(self.temp.name)
         self.source = self.root / "consultant.dwg"
         self.source.write_bytes(b"source fixture, never a CAD decoder input")
         self.job = self.root / "job"
@@ -30,8 +31,6 @@ class ApprovalWorkflowTests(unittest.TestCase):
 
     def tearDown(self):
         self.prepare.stop()
-        self.assertEqual(self.root.resolve().parent, (Path(__file__).resolve().parents[1] / "work/pipeline-tests").resolve())
-        self.temp.cleanup()
 
     def review_and_approve(self):
         review = review_job(self.job)
@@ -112,8 +111,11 @@ class ApprovalWorkflowTests(unittest.TestCase):
     def test_blocked_review_cannot_be_approved(self):
         self.payload["blockers"] = ["未確認的高度"]
         review = review_job(self.job)
-        with self.assertRaisesRegex(WorkflowError, "阻擋"):
+        self.assertEqual(review['status'], 'blocked')
+        self.assertIn('未確認的高度', review['blockers'])
+        with self.assertRaises(WorkflowError):
             approve_job(self.job, confirmation="同意", expected_review=review["review_sha256"])
+        self.assertFalse((self.job / 'approval.json').exists())
 
     def test_empty_candidate_is_blocked(self):
         self.payload["groups"] = []
@@ -183,7 +185,9 @@ class ApprovalWorkflowTests(unittest.TestCase):
                 build_job(self.job)
 
     def test_preview_reports_actual_object_override_height_and_base(self):
-        self.decisions["object_overrides"] = {"W1": {"height_mm": 4300, "base_z_mm": 1000, "thickness_mm": 200}}
+        self.document['entities'][0]['entity_id'] = 'source-wall'
+        _write(self.job / 'document.json', self.document)
+        self.decisions["object_overrides"] = {"source-wall": {"height_mm": 4300, "base_z_mm": 1000, "thickness_mm": 200}}
         _write(self.job / "decisions.json", self.decisions)
         self.payload["groups"][0].update(height_mm=4300, base_z_mm=1000)
         self.payload["references"] = [{"id": "note", "source_layer": "NOTE", "reason": "user_confirmed_reference"}]
@@ -208,8 +212,10 @@ class ApprovalWorkflowTests(unittest.TestCase):
     def test_build_consumes_exact_reviewed_geometry(self):
         self.review_and_approve()
         destination = self.root / "delivery.skp"
-        def write(payload, output):
+        def write(payload, output, *, source_overlay):
             self.assertEqual(payload, _read(self.job / "model.plan.json"))
+            self.assertEqual(source_overlay[:3], tuple(_read(self.job / name) for name in
+                             ("document.json", "classification.json", "decisions.json")))
             Path(output).write_bytes(b"native writer fixture")
             return {"all_pass": True}
         with patch("dwg_semantic.modeling.write_model", side_effect=write) as writer:

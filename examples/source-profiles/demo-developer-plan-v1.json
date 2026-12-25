@@ -1,0 +1,15 @@
+{
+  "schema": "dwg-source-profile-v1",
+  "profile_id": "plan",
+  "organization": {"id": "demo-developer", "name": "Synthetic Developer", "kind": "developer"},
+  "version": "1.0.0",
+  "description": "Synthetic developer conventions; does not establish dimensions or project approval.",
+  "layer_semantics": {
+    "architectural_wall_add": ["glob:D-AW-*"],
+    "structural_add": ["glob:D-RC-*"],
+    "reference_add": ["glob:D-ANNO-*"]
+  },
+  "symbol_conventions": [
+    {"id": "plan-window", "meaning": "window_opening", "layer_patterns": ["glob:D-WIN-*"], "entity_types": ["INSERT", "BLOCK_REFERENCE", "LINE", "LWPOLYLINE", "POLYLINE"]}
+  ]
+}

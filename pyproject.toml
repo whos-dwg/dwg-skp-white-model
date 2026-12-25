@@ -4,13 +4,13 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "dwg-semantic-rules"
-version = "0.2.1"
+version = "0.3.0"
 description = "Reviewable DWG intake, semantic classification, and source-layer SketchUp modeling"
 readme = "README.md"
 license = {file = "LICENSE"}
 authors = [{name = "whos-dwg"}]
 requires-python = ">=3.11"
-dependencies = ["shapely>=2.0,<3"]
+dependencies = ["shapely>=2.0,<3", "matplotlib>=3.8"]
 
 [project.urls]
 Homepage = "https://github.com/whos-dwg/dwg-skp-white-model"
@@ -18,12 +18,12 @@ Repository = "https://github.com/whos-dwg/dwg-skp-white-model"
 Issues = "https://github.com/whos-dwg/dwg-skp-white-model/issues"
 
 [project.optional-dependencies]
-review = ["matplotlib>=3.8"]
+review = []
 
 [project.scripts]
-dwg-semantic-classify = "dwg_semantic.cli:main"
-dwg-layered-skp = "dwg_semantic.pipeline:main"
-dwg-skp-sync = "dwg_semantic.sync:main"
+dwg-semantic-classify = "dwg_semantic.workflow.cli:main"
+dwg-layered-skp = "dwg_semantic.workflow.pipeline:main"
+dwg-skp-sync = "dwg_semantic.workflow.sync_cli:main"
 
 [tool.setuptools]
 package-dir = {"" = "src"}
@@ -32,5 +32,14 @@ package-dir = {"" = "src"}
 where = ["src"]
 
 [tool.setuptools.package-data]
-dwg_semantic = ["adapters/*.cs", "adapters/**/*", "config/*.json", "config/profiles/*.json"]
+dwg_semantic = ["intake/adapters/*.cs", "intake/adapters/*.ps1", "config/*.json", "config/profiles/*.json"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+markers = [
+    "integration: exercises a native runtime or external fixture",
+    "sketchup_ruby: requires an installed standalone SketchUp Ruby runtime",
+    "external_fixture: requires a fixture supplied outside this repository",
+]
 

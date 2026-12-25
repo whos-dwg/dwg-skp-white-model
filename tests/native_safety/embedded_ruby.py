@@ -12,17 +12,23 @@ from pathlib import Path
 import sys
 
 
+DEFAULT_INSTALL = Path("C:/Program Files/SketchUp/SketchUp 2025/SketchUp")
+
+
 def main():
-    install = Path(os.environ.get("DWG_AUDIT_RUBY_HOME", "C:/Program Files/SketchUp/SketchUp 2021"))
-    candidates = sorted(install.glob("*ruby*.dll"))
+    install = Path(os.environ.get("DWG_AUDIT_RUBY_HOME", DEFAULT_INSTALL))
+    candidates = ruby_libraries(install)
     if not candidates:
         print(json.dumps({"environment_unavailable":"No standalone Ruby DLL found"}))
         return 77
     dll_path = candidates[0]
-    os.environ["PATH"] = str(install) + os.pathsep + str(install / "Tools/RubyStdLib/platform_specific") + os.pathsep + os.environ.get("PATH", "")
+    tools = dll_path.parent / "Tools"
+    stdlib = tools / "RubyStdLib"
+    os.environ["PATH"] = os.pathsep.join((str(dll_path.parent), str(stdlib / "platform_specific"),
+                                         os.environ.get("PATH", "")))
     if os.name == "nt":
-        C.windll.kernel32.SetDllDirectoryW(str(install))
-    dll_dir = os.add_dll_directory(str(install)) if os.name == "nt" else None
+        C.windll.kernel32.SetDllDirectoryW(str(dll_path.parent))
+    dll_dir = os.add_dll_directory(str(dll_path.parent)) if os.name == "nt" else None
     ruby = C.CDLL(str(dll_path))
     ruby.ruby_sysinit.argtypes = [C.POINTER(C.c_int), C.POINTER(C.POINTER(C.c_char_p))]
     ruby.ruby_sysinit.restype = None
@@ -50,10 +56,23 @@ def main():
     if ruby.ruby_setup() != 0:
         print(json.dumps({"environment_unavailable":"ruby_setup failed"}))
         return 77
+    # ruby_setup alone omits Ruby 3.2's builtin prelude (e.g. Float#to_f).
+    # Process an empty, gem-disabled program before evaluating the adapter.
+    ruby.ruby_options.argtypes = [C.c_int, C.POINTER(C.c_char_p)]
+    ruby.ruby_options.restype = C.c_void_p
+    ruby.ruby_exec_node.argtypes = [C.c_void_p]
+    ruby.ruby_exec_node.restype = C.c_int
+    boot_args = (C.c_char_p * 4)(b'isolated-ruby-audit', b'--disable-gems', b'-e', b'')
+    boot = ruby.ruby_options(4, boot_args)
+    if ruby.ruby_exec_node(boot) != 0:
+        print(json.dumps({'environment_unavailable': 'Ruby builtin prelude initialization failed'}))
+        return 77
     script = Path(sys.argv[1]).resolve()
-    stdlib = install / "Tools/RubyStdLib"
+    # Ruby 3.2 ships matrix as a bundled gem rather than a stdlib file. Load
+    # only the installed SketchUp copy used by the synthetic geometry adapter.
+    matrix_libs = sorted((tools / 'gems').glob('*/gems/matrix-*/lib'))
     prefix = "$LOAD_PATH.unshift(" + ",".join(json.dumps(str(p).replace("\\","/"))
-                      for p in [stdlib, stdlib / "platform_specific"]) + ");\n"
+                      for p in [stdlib, stdlib / "platform_specific", *matrix_libs]) + ");\n"
     code = prefix + script.read_text(encoding="utf-8")
     state = C.c_int()
     result = ruby.rb_eval_string_protect(code.encode("utf-8"), C.byref(state))
@@ -72,6 +91,10 @@ def main():
     if dll_dir:
         dll_dir.close()
     return 0
+
+
+def ruby_libraries(install):
+    return sorted(install.glob("*ruby*.dll")) or sorted((install / "SketchUp").glob("*ruby*.dll"))
 
 
 if __name__ == "__main__":

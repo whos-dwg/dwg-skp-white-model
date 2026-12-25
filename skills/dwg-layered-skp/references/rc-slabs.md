@@ -1,5 +1,10 @@
 # RC 樓板：從平面、註記與區域推導
 
+樓板 `tag_binding.kind: source` 使用與建築材件相同的可逆來源命名器。來源層為
+`0`／`Layer0`／`Untagged` 或有同名碰撞時，`source_layer` 仍保留原名，`tag` 必須等於
+本輪完整來源 `tag_mapping` 的實際映射（例如無碰撞的0→`DWG::0`），不能把實體指派到
+SketchUp保留層，也不需僅因保留名將原線板域改列衍生來源。
+
 來圖常只表達留洞與降板，沒有完整樓板輪廓。板域是需要推導的新構件；不可沿用牆柱「找到封閉材料輪廓再拉高」的入口，也不把頂／底板圖層一律歸為輔助參考後結束工作。
 
 ## 已採納的白模預設與能力界線
@@ -36,10 +41,14 @@
 ## 可執行的判讀入口
 
 ```powershell
+python scripts/dwg_to_skp.py propose-slab D:/Models/job-001 --output D:/Models/slab-draft-001
+python scripts/dwg_to_skp.py slab-review D:/Models/job-001 --propose --output D:/Models/slab-draft-002
 python scripts/dwg_to_skp.py slab-review D:/Models/job-001 --output D:/Models/slab-review-001
 ```
 
-輸出 `slab-review.json`、`slab-review.svg`、`樓板判讀.html`。不更動原工作核定、DWG 或既有 SKP。每次指定新的輸出資料夾。
+前兩個命令輸出 `slab-proposal.json`、`slab-proposal.md`，有可套用草案時另存 `slab-proposal.decisions.json`。提案按來源追蹤外緣，對整個板域的封閉孔隙、X 標井道、樓梯與電梯建立編號清冊。只定位到標記者仍列入，保留邊界待查或降板衝突狀態。用 `render-preview` 檢查同版平面編號；`review` 依作用板重新盤點並核對每項的實際扣孔或來源支持的保留／降板處置。逐孔檢查上下板的作用對象與實際界線。
+
+無 `--propose` 的 `slab-review` 輸出 `slab-review.json`、`slab-review.svg`、`樓板判讀.html`。每次使用新的輸出資料夾。下列選項由 `slab-review` 接受。
 
 - `--elevation-unit m`：只在標高文字的單位已確認時指定；不因幾何為 mm 就把 H-0.050 當作 -0.05 mm。
 - 重複 `--boundary-layer <原圖層>`：以已判讀的外緣線層形成板域候選。未指定時使用分類中的建築帷幕外圍網絡。多個斷開的封閉外圈各自保留，內部房間面合回gross候選；來源ID只綁定實際支持該外圈邊線的物件，不把其他板或僅碰到端點的線混入。保留來源 ID 與輪廓取整精度；工具只提出封閉包絡候選，不證明那就是結構板邊。若圖面沒有帷幕外圍，Codex 仍需判讀外牆／板緣來源後提供這個輸入。
@@ -47,7 +56,7 @@ python scripts/dwg_to_skp.py slab-review D:/Models/job-001 --output D:/Models/sl
 - 工具列出的標高、附近「結」字與封閉區域都保留來源證據，不以最近文字直接核定。合格有界符號可按工作預設先列開口；Codex仍檢查來源用途及explicit overrides，不把每個符號重新變成必答題。
 - 舊正規化資料未記錄實例屬性與引線覆蓋時，明示抽取限制；必要時重新抽取，不能把缺欄位解釋成原 DWG 沒有資訊。
 
-判讀API為 `prepare_slab_review(..., slab_decisions=None)`。在傳入的slab_decisions中，`region_overrides`以完整frame/entity ID對應 `{action:"opening"|"level_change"|"retain"|"exclude", reason:"..."}`；exact-ID決策先於預設。案例ID及理由留在案例決策，不能寫進通用圖層規則。判讀結果仍須轉成有效的systems／zones／openings方案；符號預設不是任意mesh寫入入口。
+樓板補丁的 `region_overrides` 以完整 frame／entity ID 對應 `{action:"opening"|"level_change"|"retain"|"exclude", reason:"..."}`，逐 ID 決策優先於預設。案例 ID 與理由留在本案。核對有效的 `systems`、`zones`、`openings` 及來源綁定後，用 `edit-decisions --patch-json` 套用；禁止手改工作目錄的 `decisions.json`。降板註記若有兩種換算（如 50 或 500 mm）或上下板控制邊界確實不明，連同初輪其餘人工決策一次確認。
 
 `slabs.symbol_endpoint_tolerance_mm`僅控制符號端點與框角的歸屬，預設採review的precision_mm並保存實測距離；它不改來源精度或opening footprint。需要較大歸屬容差時保存測量及原因，不能因此放大孔域或沿用某案例數值。
 
@@ -77,6 +86,16 @@ python scripts/dwg_to_skp.py slab-review D:/Models/job-001 --output D:/Models/sl
 這是欄位例，不是可直接核定的決策。`applies_to_system_ids` 必須非空、沒有重複、每項均為本次有效的system ID，`reason` 不可空白；單數 `applies_to_system_id` 僅作相容欄位。此專用候選級決策最具體，優先於source-ID層的覆寫；不同exact-ID來源決策互相矛盾仍須釐清，不能任取一個。多片板都須開此孔時，先證明各板身分及來源對應後明列多個ID，不能把固定「含平台」的規範當成扣全部上下板的依據。
 
 缺精確封閉界列 `whole_stair_enclosure_boundary_unresolved`；缺作用板證據／綁定列 `whole_stair_opening_system_binding_required`；未知system、缺理由或來源作用板互相衝突列 `whole_stair_opening_system_binding_invalid`；完全未落入目標板域或目標extent缺界列 `whole_stair_opening_misses_target`。部分超出板域時保留完整孔界與板外差帳，只扣和已綁定目標板的交集，不擴板。均保留候選及局部位置，只補齊該項依據，不再詢問是否挖平台，也不跨板補扣或放寬QA。實際採用孔保留候選來源、作用板及完整孔界。
+
+人工已核定沿內牆面及門檻投影閉合時，以 `stair_boundary_review_requests` 的完整候選 ID 為同一綁定表的鍵，填入：
+
+- `closure_mode: "approved_threshold_projection"`。
+- `footprint: {"outer": [[x, y], ...], "holes": []}`，以有限 XY 座標描述包含平台的完整簡單多邊形。必須有正面積並與候選梯段來源的內部線段重疊。
+- `source_wall_entity_ids`，至少一個 `document.json` 內實際貼合孔界的牆面或門檻實體 ID。每個 ID 都須通過 0.01 mm 的來源距離檢查。
+- 非空的 `projection_closure_evidence` 及 `slab_owner_evidence`，分別記錄門檻投影核定依據及作用板依據。
+- 明列 `applies_to_system_ids` 或 `applies_to_system_id`。完整孔界須落在每片綁定板的外框內。
+
+與自動閉合孔相交、證據缺漏或幾何不符時阻擋。確認通過後只在列明的板扣除相同孔界。模式、原生來源與核定依據隨孔洞稽核及樓板群組保存。
 
 ## 接入可編輯的原生 SKP
 
@@ -120,6 +139,8 @@ slab-review逐token分開H、FFL與A.F.F.的用途、單位及資格；同一段
 
 已解析的RC板底綁定會交給prepare_slabs形成explicit_bottom候選區；其他用途只保留相應高度候選。未知參照、未知作用板、無效區界、互相重疊但異高的明確綁定都阻擋。annotation_binding_audit與原文納入prepared重算及實檔屬性；候選解析成功不替代confirmed_scope、當版review及真實核定。
 
+  已明示作用板的SSL／TOS板頂標高可用同一`annotation_bindings`：`token_kind="elevation"`、`token_index`、`target_surface="structural_top"`、`target_field="default_top_z_mm"`、`reference_surface="source_datum"`、`policy="follow_source"`，並保留完整`source_entity_id`、`applies_to_system_id`、`basis`及`reason`。該註記必須已列於目標system.annotation_source_ids，來源token本身也須明示structural_top。以`source_to_model_z_offset_mm`或`floor_datum_m`指定datum換算；文字有單位時不能覆蓋，缺單位才可明示`unit`。每次從實際文字重算板頂，板底仍由已核名義厚度推導，不把SSL當AFF或只略過文字漂移。套用至既有整板前仍須用原來源及新綁定重建出完全相同的舊faces，且保留工作核定、generator與實際模型資格檢查。
+
 ### 共同接點與原生幾何精度
 
 來源交疊運算可能形成小於 SketchUp 可保留尺度的尖角或偽孔。不能放寬封閉性、材積、留洞或交疊檢查來交付這些構件。edge_aligned_full_depth 可明列 geometry_precision_mm，以最小已實際驗證的精度建立共同接點；先取整來源，將所有來源邊界一起節點化、分配來源區域，再建立板帶並共同分配交會區。禁止各板件分別取整後直接拼合，也不能在寫入 SKP 時另移板邊。
@@ -136,7 +157,7 @@ python scripts/dwg_to_skp.py slab-attach D:/Models/job-001 --to D:/Models/job-00
 
 確認前先展示總板域、各區標高、降板量、孔洞及局部剖面。一般板明示使用名義200工作預設，不再當缺厚必答；只有explicit_required特殊板仍缺厚、缺Z或來源衝突才列問題。來源結構尺寸與白模工作預設分開列示。已能由來源判讀的外框、標高及各板不同孔域先完成方案並提醒，不逐條轉交使用者判圖。
 
-使用者填妥／確認後，更新本次 slabs 決策（confirmed_scope=true 並記錄真實確認），重新 review；無阻擋時以實際原話 approve 該版本，再 build 到新檔。額外 HTML、PNG 與待確認資訊可用工作根目錄 presentation-files.json 的 files 陣列納入雜湊綁定。
+使用者確認範圍後，以 `edit-decisions --patch-json` 更新樓板草案（`confirmed_scope=true` 並記錄真實確認），重新 `review`。先取得零阻擋的 `review_sha256` 並完成 `render-preview --3d`，再請求最終核定，以使用者實際原話 `approve`，然後 `build`。用 `presentation-files.json` 的 `files` 可將 HTML、PNG 納入雜湊。交付前查閱 `<stem>.delivery_overlay.png` 與 `delivery_qa.json`，核對來源及重開模型的板界、孔與降板結果。
 
 ## 成模與驗證契約
 
@@ -175,5 +196,43 @@ slab-review 的候選輸出成功不代表可建模；slab-attach 的 blocked �
 所有新工作固定啟用wall_under_roof={enabled:true,operation:"fit_to_lowest_overhead_underside"}，涵蓋 architectural_wall、structural_wall、column、curtain、全高curtain_accessory及lintel；不因案件類型選擇是否收高。獨立欄杆及非全高配件依semantic_subrole與實際用途保留其高度。按各XY位置最低的實際上方水平板／立板底分區，保留原件基底及孔洞；跨高程件分成獨立prism，必要時延高以貼合較高板底。門洞上方段保留原門洞淨高；板底不高於原件基底時阻擋，不造零厚或負高構件。
 
 實際板域外或留洞內的構件，使用明確來源綁定的 height_projection_regions，包含id、footprint、cap_z_mm、真實horizontal roof_component_ids及source_entity_ids。此設定只延續高度區，不延伸RC板域或封孔。不同高度不得在同一未覆蓋區重疊，不以整件最低值取代分區；新版固定規範要求完整覆蓋，缺該依據時阻擋，不能保留任意原高。
+分割後材料與原投影輪廓因布林交點數值有極薄差異時，可將該明示高度區的 footprint 改為當前實際分割後的 outer／holes，保留原 cap、真實屋板與來源綁定，再正式 review。這是投影資料修正，不取整／刪除實材、不改來源精度或覆蓋 guard；真實未覆區與錯誤屋板來源仍須阻擋。
+
+### 明示高度投影的決策片段
+
+以下是 `decisions.json` 片段，只表達本案已明示核定的「將某水平屋板底高延續到指定材料域」。ID及尺寸皆為通用示例，實用時須替換成同一輪來源與構件資料；不能以此範例推定投影已獲核定。`uncovered_policy`、布林值 `require_projected_coverage` 與 `height_projection_regions` 都直接放在 `wall_under_roof`，不是放在 `slabs` 或單個region內。
+
+```json
+{
+  "wall_under_roof": {
+    "enabled": true,
+    "operation": "fit_to_lowest_overhead_underside",
+    "target_categories": [
+      "architectural_wall", "structural_wall", "column",
+      "curtain", "curtain_accessory", "lintel"
+    ],
+    "uncovered_policy": "height_projection_regions",
+    "require_projected_coverage": true,
+    "height_projection_regions": [
+      {
+        "id": "HEIGHT-PROJECTION-DEMO",
+        "footprint": {
+          "outer": [[2000, 0], [3000, 0], [3000, 600], [2000, 600]],
+          "holes": [[[2200, 200], [2800, 200], [2800, 400], [2200, 400]]]
+        },
+        "cap_z_mm": 3200,
+        "roof_component_ids": ["ROOF-DEMO"],
+        "source_entity_ids": ["dwg:ROOF-DEMO"]
+      }
+    ]
+  }
+}
+```
+
+`target_categories` 選垂直材料類別；省略 `target_component_ids` 時，處理這些類別的全部當前構件。既有合法局部範圍可在同層提供 `target_component_ids` 非空字串ID陣列，指向實際目標牆／柱等；不能藉此略過新工作其餘必須收高的構件。region的 `footprint` 是已確認的XY投影域，使用有效 `outer`／`holes`，保留既有孔及實際分割邊界；`id` 須為互不重複的非空字串。
+
+`roof_component_ids` 引用當前實際水平屋板構件的 `group.id`（`category="slab"`，`slab_role` 或 `semantic_role` 為 `overhead_slab`），不能拿板系統ID、別名或未成為實際RC群組的域ID代替；若展開域本身已是目前輸出且符合條件的屋板構件，就使用該實際 `group.id`。`source_entity_ids` 必須是這些屋板實際綁定的完整來源ID：全部屬於所列屋板，且每個所列屋板至少有一個對應來源。數值 `cap_z_mm` 必須等於所綁屋板當輪實際板底；不能拿目標牆高代填。本例假設真實 `ROOF-DEMO` 板底為3200 mm，來源包含 `dwg:ROOF-DEMO`，並已有延續該高度到示例域的明示依據。
+
+投影只約束實際RC未覆蓋的XY，不覆寫已被實際板覆蓋處的最低板底，也不新增板材、延伸板域或封孔。`require_projected_coverage=true` 使剩餘未覆域繼續阻擋；不能刪孔、補板或放寬precision來清除此缺項。
 
 compose先由可信原base重算修高，再做仍需明列的RC材料扣除；prepared逐件重算兩個配方、audit與component_height_rules，不能信任payload自稱的原件快照。wall_under_roof_audit保存原件、實際板件、高度區、投影來源、裁短／延高體積及替換ID；原生SKP重讀核對實際各區板底、門洞、體積、來源與原Tag。採收到板底時不再沿用先前允許牆柱穿板的接合豁免。

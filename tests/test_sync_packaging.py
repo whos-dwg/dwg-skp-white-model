@@ -32,15 +32,15 @@ def bundle(tmp_path, monkeypatch):
     write(core / "SKILL.md", "---\nname: dwg-layered-skp\ndescription: Core\n---\n")
     write(sync / "SKILL.md", "---\nname: dwg-skp-sync\ndescription: Sync\n---\n")
     write(sync / "scripts/dwg_skp_sync.py", "# isolated test launcher\n")
-    write(core / "scripts/runtime/dwg_semantic/sync.py", "VERSION = 1\n")
+    write(repo / "src/dwg_semantic/sync.py", "VERSION = 1\n")
     bridge = "scripts/sketchup/dwg_live_repair_bridge.rb"
     write(core / bridge, "# DWG_LIVE_REPAIR_BRIDGE\n")
-    key = "scripts/runtime/dwg_semantic/sync.py"
-    manifest = {"schema": "dwg-layered-skp-package-v2", "files": {
-        key: hashlib.sha256((core / key).read_bytes()).hexdigest()}}
-    write(core / "scripts/runtime-manifest.json", json.dumps(manifest))
+    for name in ("dwg_to_skp.py", "review_proposals.py"):
+        write(core / "scripts" / name, "# core launcher\n")
+    write(repo / "src/dwg_semantic/config/default_rules.json", "{}")
     packer, installer = module("package_skill"), module("install_skill")
-    packer.package_sync(sync, core)
+    packer.ROOT = repo
+    packer.package(core)
     monkeypatch.setattr(installer, "ROOT", repo)
     monkeypatch.setattr(installer, "SOURCE", core)
     return installer, packer, core, sync, tmp_path / "installed"
@@ -57,7 +57,9 @@ def test_thin_package_pins_shared_runtime_and_bridge_without_copy(bundle):
     dependency = json.loads((sync / "scripts/core-dependency.json").read_text())
     assert dependency["skill"] == "dwg-layered-skp"
     assert dependency["runtime_manifest_sha256"] == hashlib.sha256((core / "scripts/runtime-manifest.json").read_bytes()).hexdigest()
-    assert set(dependency["files"]) == {"scripts/runtime/dwg_semantic/sync.py", "scripts/sketchup/dwg_live_repair_bridge.rb"}
+    assert set(dependency["files"]) == {"scripts/runtime/dwg_semantic/sync.py", "scripts/sketchup/dwg_live_repair_bridge.rb",
+                                        "scripts/runtime/dwg_semantic/config/default_rules.json",
+                                        "scripts/dwg_to_skp.py", "scripts/review_proposals.py"}
     assert not (sync / "scripts/runtime").exists()
 
 
@@ -66,7 +68,7 @@ def test_pair_install_checks_dependency_and_creates_no_second_core(bundle):
     target = install_core(bundle)
     preview = installer.install(target, skill="dwg-skp-sync", dry_run=True)
     assert not target.exists()
-    assert preview["shared_core"]["verified_files"] == 2
+    assert preview["shared_core"]["verified_files"] == 5
     result = installer.install(target, skill="dwg-skp-sync", dry_run=False)
     assert result["verified"] == 3
     assert not (target / "scripts/runtime").exists()

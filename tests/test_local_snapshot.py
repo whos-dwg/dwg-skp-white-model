@@ -12,7 +12,9 @@ import sys
 import pytest
 from shapely.geometry import Polygon
 
-from dwg_semantic.live_repair import build_live_repair_plan, _mesh, seal_live_repair_plan
+from dwg_semantic.live_repair import (
+    LiveRepairError, build_live_repair_plan, _mesh, pack_live_repair_plan, seal_live_repair_plan,
+)
 from test_live_cad_geometry import cad
 from test_live_repair import document, live_entity, snapshot
 
@@ -20,16 +22,22 @@ ROOT = Path(__file__).resolve().parents[1]
 HERE = ROOT / 'tests/native_safety'
 
 
-def run_local(tmp_path, fixture, query, *, plan=None, active_path=None, mode=None, current_cad_model=None, inject_face_failure=False, reverse_created_faces=False):
+def run_local(tmp_path, fixture, query, *, plan=None, active_path=None, mode=None, current_cad_model=None, inject_face_failure=False, reverse_created_faces=False, simulate_undo=False):
+    if os.name != 'nt':
+        pytest.skip('The standalone SketchUp Ruby DLL fixture requires Windows')
     request = {'fixture': fixture, 'query': query, 'mode': mode or ('apply' if plan else 'inspect')}
     if plan is not None:
-        request['plan'] = plan
+        try:
+            request['plan'] = pack_live_repair_plan(plan)
+        except LiveRepairError:
+            request['plan'] = plan  # Send deliberate invalid bodies to the Ruby validator.
     if active_path is not None:
         request['active_path'] = active_path
     if current_cad_model is not None:
         request['current_cad_model'] = current_cad_model
     request['inject_face_failure'] = inject_face_failure
     request['reverse_created_faces'] = reverse_created_faces
+    request['simulate_undo'] = simulate_undo
     path = tmp_path / ('apply-request.json' if plan else 'inspect-request.json')
     path.write_text(json.dumps(request), encoding='utf-8')
     env = {**os.environ, 'PYTHONDONTWRITEBYTECODE': '1',
@@ -37,6 +45,9 @@ def run_local(tmp_path, fixture, query, *, plan=None, active_path=None, mode=Non
            'DWG_AUDIT_BRIDGE': os.environ.get('DWG_TEST_BRIDGE', str(ROOT/'skills/dwg-layered-skp/scripts/sketchup/dwg_live_repair_bridge.rb'))}
     result = subprocess.run([sys.executable, str(HERE/'embedded_ruby.py'), str(HERE/'ruby_local_adapter.rb')],
                             cwd=HERE, env=env, capture_output=True, text=True, encoding='utf-8', timeout=30)
+    if result.returncode == 77:
+        unavailable = json.loads(result.stdout.strip())
+        pytest.skip(unavailable['environment_unavailable'])
     assert result.returncode == 0, result.stdout + '\n' + result.stderr
     return json.loads(result.stdout.strip().splitlines()[-1])
 
@@ -93,6 +104,8 @@ def plan_case(tmp_path, state=None):
     return fixture,query,plan,result
 
 
+@pytest.mark.integration
+@pytest.mark.sketchup_ruby
 def test_far_geometry_and_reference_details_are_never_materialized(tmp_path):
     _,_,state,query = case(tmp_path,remote_count=80,references=160)
     result,local = inspect(tmp_path,state,query)
@@ -107,6 +120,8 @@ def test_far_geometry_and_reference_details_are_never_materialized(tmp_path):
     assert result['operations'] == []
 
 
+@pytest.mark.integration
+@pytest.mark.sketchup_ruby
 def test_global_source_matches_are_included_even_after_remote_move(tmp_path):
     _,_,state,query = case(tmp_path,remote_count=1)
     state['entities'][1]['provenance']['source_handles'] = ['NEW20']
@@ -115,6 +130,8 @@ def test_global_source_matches_are_included_even_after_remote_move(tmp_path):
     assert local['local_read']['bounds_xy_mm'][2] >= 104000
 
 
+@pytest.mark.integration
+@pytest.mark.sketchup_ruby
 def test_protected_overhead_geometry_is_included_at_any_height(tmp_path):
     _,_,state,query = case(tmp_path)
     slab = material('slab-1','entity:301',[[-100,-100],[4500,-100],[4500,500],[-100,500]],height=200,base=10000)
@@ -125,6 +142,8 @@ def test_protected_overhead_geometry_is_included_at_any_height(tmp_path):
     assert local['protected_entities'][0]['triangles_mm']
 
 
+@pytest.mark.integration
+@pytest.mark.sketchup_ruby
 def test_actual_partial_plan_commits_one_undo_and_never_saves_model(tmp_path):
     state,query,plan,_ = plan_case(tmp_path)
     result = run_local(tmp_path,state,query,plan=plan)
@@ -135,6 +154,24 @@ def test_actual_partial_plan_commits_one_undo_and_never_saves_model(tmp_path):
     assert result['receipt']['new_skp_created'] is False
 
 
+@pytest.mark.integration
+@pytest.mark.sketchup_ruby
+def test_partial_sync_preserves_metadata_only_reference_without_reading_its_geometry(tmp_path):
+    doc,picked,state,query=case(tmp_path,references=1)
+    state['references'][0]['segments']=[]
+    result,local=inspect(tmp_path,state,query)
+    assert local['references']==[]  # Local mode's bounded-read contract stays intact.
+    plan=build_live_repair_plan(doc,picked,local,action='replace_from_cad',live_cad_geometry=True,auto_match_position=True)
+    applied=run_local(tmp_path,state,query,plan=plan)
+    assert applied['accepted'],applied
+    assert applied['operations']==['start','commit']
+    assert applied['receipt']['anchored_reference_entity_ids']==['entity:20000']
+    assert applied['reference_anchor_counts']=={'entity:20000':1}
+    assert len(applied['references_after'])==1
+
+
+@pytest.mark.integration
+@pytest.mark.sketchup_ruby
 @pytest.mark.parametrize('drift',['move_in','add_neighbor','delete_neighbor','same_bounds','provenance','definition_guid'])
 def test_apply_rechecks_current_membership_and_geometry_before_undo(tmp_path,drift):
     doc,picked,state,query = case(tmp_path,remote_count=1)
@@ -164,6 +201,8 @@ def test_apply_rechecks_current_membership_and_geometry_before_undo(tmp_path,dri
     assert result['operations']==[],result
 
 
+@pytest.mark.integration
+@pytest.mark.sketchup_ruby
 def test_active_source_leaf_blocks_partial_read_but_category_context_is_supported(tmp_path):
     _,_,state,query=case(tmp_path)
     blocked=run_local(tmp_path,state,query,active_path=['entity:20','entity:101'])
@@ -172,6 +211,8 @@ def test_active_source_leaf_blocks_partial_read_but_category_context_is_supporte
     assert supported['accepted'],supported
 
 
+@pytest.mark.integration
+@pytest.mark.sketchup_ruby
 def test_inverse_scaled_leaf_uses_actual_world_bounds_for_scope(tmp_path):
     _,_,state,query=case(tmp_path)
     row=state['entities'][0]
@@ -185,6 +226,8 @@ def test_inverse_scaled_leaf_uses_actual_world_bounds_for_scope(tmp_path):
     assert local['entities'][0]['volume_mm3']==pytest.approx(4000*200*3000,rel=1e-8)
 
 
+@pytest.mark.integration
+@pytest.mark.sketchup_ruby
 def test_rotated_category_bounds_are_transformed_once(tmp_path):
     _,_,state,query=case(tmp_path)
     state['containers'][0]['world_transform']={'origin_mm':[8000,0,0],
@@ -195,6 +238,8 @@ def test_rotated_category_bounds_are_transformed_once(tmp_path):
     assert local['local_read']['bounds_xy_mm']==pytest.approx([7800,0,8000,4000],abs=1e-5)
 
 
+@pytest.mark.integration
+@pytest.mark.sketchup_ruby
 def test_whole_wall_family_closes_scope_before_neighbor_read(tmp_path):
     _,_,state,query=case(tmp_path)
     far_part=material('far-lintel','entity:905',[[8000,0],[10000,0],[10000,200],[8000,200]],base=2000,height=1000)
@@ -209,6 +254,8 @@ def test_whole_wall_family_closes_scope_before_neighbor_read(tmp_path):
     assert local['local_read']['bounds_xy_mm'][2]==pytest.approx(10000)
 
 
+@pytest.mark.integration
+@pytest.mark.sketchup_ruby
 def test_local_snapshot_reduces_response_bytes_and_geometry_reads_against_full_inspector(tmp_path):
     _,_,state,query=case(tmp_path,remote_count=80,references=160)
     partial,local=inspect(tmp_path,state,query)
@@ -228,6 +275,8 @@ def test_local_snapshot_reduces_response_bytes_and_geometry_reads_against_full_i
         'response_reduction_percent':100*(1-local_bytes/full_bytes)},indent=2),encoding='utf-8')
 
 
+@pytest.mark.integration
+@pytest.mark.sketchup_ruby
 @pytest.mark.parametrize('hole',[False,True])
 def test_actual_protected_slab_mesh_controls_fixed_height_and_preserves_holes(tmp_path,hole):
     from dwg_semantic.live_repair import LiveRepairError
@@ -248,6 +297,8 @@ def test_actual_protected_slab_mesh_controls_fixed_height_and_preserves_holes(tm
         assert {row['height_mm']for row in plan['create']}=={3200}
 
 
+@pytest.mark.integration
+@pytest.mark.sketchup_ruby
 def test_source_freshness_still_blocks_partial_apply_before_undo(tmp_path):
     state,query,plan,_=plan_case(tmp_path)
     Path(plan['source']['path']).write_bytes(b'Source changed after the isolated plan')
@@ -256,6 +307,8 @@ def test_source_freshness_still_blocks_partial_apply_before_undo(tmp_path):
     assert result['operations']==[]
 
 
+@pytest.mark.integration
+@pytest.mark.sketchup_ruby
 def test_resealed_geometry_outside_local_coverage_cannot_hide_missing_neighbors(tmp_path):
     state,query,plan,_=plan_case(tmp_path)
     changed=copy.deepcopy(plan)
@@ -271,6 +324,8 @@ def test_resealed_geometry_outside_local_coverage_cannot_hide_missing_neighbors(
     assert result['code']=='LOCAL_COVERAGE_INCOMPLETE',result
 
 
+@pytest.mark.integration
+@pytest.mark.sketchup_ruby
 @pytest.mark.parametrize('bad',['schema','empty_bounds','missing_targets','invalid_selected'])
 def test_malformed_local_query_is_rejected_without_any_geometry_read(tmp_path,bad):
     _,_,state,query=case(tmp_path)
@@ -283,6 +338,8 @@ def test_malformed_local_query_is_rejected_without_any_geometry_read(tmp_path,ba
     assert result['heavy_reads']=={},result
 
 
+@pytest.mark.integration
+@pytest.mark.sketchup_ruby
 def test_actual_partial_compound_wall_preserves_cavities_opening_and_single_transaction(tmp_path):
     from shapely.ops import unary_union
     from dwg_semantic.local_snapshot import make_local_query

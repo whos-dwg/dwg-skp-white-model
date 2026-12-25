@@ -28,6 +28,11 @@ end
 class AuditTransform
   attr_reader :origin, :xaxis, :yaxis, :zaxis
   def initialize(summary={})
+    if summary.is_a?(Array)
+      raise 'Expected16native transform values' unless summary.length==16
+      summary={'origin_mm'=>summary[12,3].map { |v|v*25.4 },'xaxis'=>summary[0,3],
+               'yaxis'=>summary[4,3],'zaxis'=>summary[8,3]}
+    end
     @origin=Geom::Point3d.new((summary['origin_mm'] || [0,0,0]).map { |v| v.to_f/25.4 })
     @xaxis=Geom::Point3d.new(summary['xaxis'] || [1.0,0.0,0.0])
     @yaxis=Geom::Point3d.new(summary['yaxis'] || [0.0,1.0,0.0])
@@ -53,6 +58,9 @@ class AuditTransform
   def identity?; to_a == AuditTransform.new.to_a; end
   def to_a; [*@xaxis.to_a,0.0,*@yaxis.to_a,0.0,*@zaxis.to_a,0.0,*@origin.to_a,1.0]; end
 end
+module Geom
+  Transformation=AuditTransform
+end
 class AuditLayer
   attr_accessor :name
   def initialize(name); @name=name; end
@@ -71,6 +79,11 @@ class AuditLoop
   def outer?; true; end
 end
 class AuditEntities < Array
+  def add_cpoint(point)
+    anchor=Sketchup::ConstructionPoint.new(point)
+    self << anchor
+    anchor
+  end
   def add_group
     model=Sketchup.active_model
     identity=(model.registry.keys.max || 0)+1
@@ -93,6 +106,14 @@ class AuditLayers
   def add(name); @layers[name] ||= AuditLayer.new(name); end
 end
 module Sketchup
+  class ConstructionPoint
+    attr_accessor :layer, :hidden
+    attr_reader :position
+    def initialize(point); @position=point; @attrs={}; @hidden=false; end
+    def persistent_id; @id ||= ($audit_primitive_id = ($audit_primitive_id || 100_000) + 1); end
+    def set_attribute(_dictionary,key,value); @attrs[key]=value; end
+    def hidden?; @hidden; end
+  end
   class Face
     attr_reader :vertices
     attr_accessor :layer, :material
@@ -175,7 +196,7 @@ class AuditModel
   end
 end
 
-request=JSON.parse(ENV.fetch('DWG_AUDIT_REQUEST'))
+request=JSON.parse(ENV['DWG_AUDIT_REQUEST_FILE'] ? File.read(ENV.fetch('DWG_AUDIT_REQUEST_FILE')) : ENV.fetch('DWG_AUDIT_REQUEST'))
 bridge_path=ENV.fetch('DWG_AUDIT_BRIDGE')
 load bridge_path
 bridge=DWGLiveRepair::Bridge
@@ -192,7 +213,8 @@ root=model.register(Sketchup::Group.new(root_data.fetch('entity_id').split(':').
 },root_data['world_transform']))
 model.entities << root
 snapshot.fetch('containers').each do |row|
-  group=model.register(Sketchup::Group.new(row['entity_id'].split(':').last.to_i,row['name'],{},row['world_transform'] || {}))
+  attrs=row['component_assembly'] ? {'component_assembly'=>JSON.generate(row['component_assembly'])} : {}
+  group=model.register(Sketchup::Group.new(row['entity_id'].split(':').last.to_i,row['name'],attrs,row['world_transform'] || {}))
   group.parent=root;root.entities << group
 end
 snapshot.fetch('entities').each do |row|
@@ -222,7 +244,7 @@ Sketchup.active_model=model
 # apply/preflight/digest/operation methods still execute unchanged.
 symbolized=Hash[snapshot.map { |k,v| [k.to_sym,v] }]
 %w[model root].each { |name| symbolized[name.to_sym]=Hash[snapshot[name].map { |k,v| [k.to_sym,v] }] }
-%w[entities containers protected_entities].each { |name| symbolized[name.to_sym]=(snapshot[name] || []).map { |row| Hash[row.map { |k,v| [k.to_sym,v] }] } }
+%w[entities containers protected_entities references].each { |name| symbolized[name.to_sym]=(snapshot[name] || []).map { |row| Hash[row.map { |k,v| [k.to_sym,v] }] } }
 bridge.define_singleton_method(:inspect_white_model) { symbolized }
 bridge.define_singleton_method(:create_group) do |_model,parent,_parent_world,row,digest|
   raise 'Synthetic face creation failure' if request['inject_create_failure']
@@ -245,9 +267,22 @@ begin
     load bridge_path
     bridge.define_singleton_method(:inspect_white_model) { symbolized }
     $audit_inject_face_failure=request['inject_create_failure']
+    $audit_reverse_created_faces=request['reverse_created_faces']
   end
   if request['mode']=='digest'
     result={'accepted'=>true,'digest'=>bridge.send(:validate_plan_digest,plan),'operations'=>model.operations}
+  elsif request['mode']=='creation_winding'
+    row=plan.fetch('create').first
+    parent=model.registry[row['parent_entity_id'].split(':').last.to_i]
+    group=bridge.send(:create_group,model,parent,AuditTransform.new,row,plan['plan_sha256'])
+    alignment=group.entities.grep(Sketchup::Face).zip(row['mesh']['faces']).map do |face,indices|
+      points=indices.map { |i|Geom::Point3d.new(row['mesh']['vertices'][i].map { |v|v/25.4 }) }
+      face.normal.dot((points[1]-points[0]).cross(points[2]-points[0])) > 0
+    end
+    result={'accepted'=>true,'normal_alignment'=>alignment,'operations'=>model.operations}
+  elsif request['mode']=='fixed_height'
+    bridge.send(:validate_fixed_live_standard!,plan,symbolized)
+    result={'accepted'=>true,'operations'=>model.operations}
   elsif request['mode']=='readback'
     row=plan.fetch('create').first
     parent=model.registry[row['parent_entity_id'].split(':').last.to_i]
@@ -329,6 +364,10 @@ begin
 rescue StandardError => error
   result={'accepted'=>false,'error'=>error.message,'code'=>(error.respond_to?(:code) ? error.code : error.class.name),
           'operations'=>model.operations}
+end
+if request['mode']=='fixed_height'
+  result['bridge_source_location']=bridge.method(:validate_fixed_live_standard!).source_location
+  result['bridge_sha256']=Digest::SHA256.file(bridge_path).hexdigest
 end
 JSON.generate(result)
 

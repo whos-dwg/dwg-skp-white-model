@@ -363,6 +363,21 @@ class SlabModelingTests(unittest.TestCase):
         self.assertEqual([], result["blockers"])
         self.assertEqual(1, len(result["tag_mapping"]))
 
+    def test_original_zero_source_uses_reversible_shared_alias(self):
+        from dwg_semantic.source_tags import allocate_source_tags
+        data=document();path=data['intake']['source_path']
+        boundary=data['entities'][0]
+        boundary.update(layer='0',original_layer='0',effective_layer='0',source_file=path)
+        binding={'kind':'source','source_layer':'0','tag':'DWG::0'}
+        result=prepare_slabs(data,decisions(system(tag_binding=binding),
+            system('upper',role='overhead',default_top_z_mm=3400,tag_binding=binding)))
+        self.assertEqual([],result['blockers'])
+        expected=allocate_source_tags({'0':{path}})
+        self.assertEqual(expected,result['tag_mapping'])
+        self.assertTrue(all(g['tag']=='DWG::0'and g['source_layer']=='0'for g in result['groups']))
+        wrong=prepare_slabs(data,decisions(system(tag_binding={**binding,'tag':'0'})))
+        self.assertIn('slab_tag_binding_invalid',self.codes(wrong))
+
     def test_system_source_binding_can_override_derived_global(self):
         binding = {"tag": "A-OUTLINE", "source_layer": "A-OUTLINE", "kind": "source"}
         result = self.prepare(decisions(system(tag_binding=binding), system("upper", role="overhead", default_top_z_mm=4150)))

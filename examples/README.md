@@ -29,7 +29,7 @@
 
 ```powershell
 .\.venv\Scripts\python.exe -m dwg_semantic.cli work/demo-001/document.json `
-  --rules config/default_rules.json --source-name synthetic-plan.json `
+  --rules src/dwg_semantic/config/default_rules.json --source-name synthetic-plan.json `
   --output work/classification-demo.json --report work/classification-demo.md
 ```
 

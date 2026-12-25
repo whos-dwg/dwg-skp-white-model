@@ -1,10 +1,10 @@
 from __future__ import annotations
 
 import json
-from pathlib import Path
-import tempfile
 import unittest
 from unittest.mock import patch
+
+import pytest
 
 from dwg_semantic.intake import extract_document, _unit
 
@@ -15,12 +15,9 @@ def line(handle="A1", layer="A-WALL"):
 
 
 class IntakeTests(unittest.TestCase):
-    def setUp(self):
-        test_root = Path(__file__).resolve().parents[1] / "work" / "test-intake-temp"
-        test_root.mkdir(parents=True, exist_ok=True)
-        self.temp = tempfile.TemporaryDirectory(dir=test_root)
-        self.addCleanup(self.temp.cleanup)
-        self.root = Path(self.temp.name)
+    @pytest.fixture(autouse=True)
+    def work_directory(self, tmp_path):
+        self.root = tmp_path
 
     def ingest(self, data, unit=None, name="input.json"):
         path = self.root / name

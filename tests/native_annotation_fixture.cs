@@ -11,6 +11,56 @@ namespace DwgAnnotationFixture;
 
 public sealed class Commands
 {
+    [CommandMethod("CREATEOPENINGHEIGHTFIXTURE")]
+    public void CreateOpeningHeights()
+    {
+        string folder = Environment.GetEnvironmentVariable("DWG_ANNOTATION_FIXTURE_OUTPUT")
+            ?? throw new InvalidOperationException("DWG_ANNOTATION_FIXTURE_OUTPUT required");
+        string target = Path.Combine(folder, "opening-height-plan.dwg");
+        if (File.Exists(target)) throw new IOException("Choose a new fixture folder");
+        using var database = new Database(true, true);
+        database.Insunits = UnitsValue.Millimeters;
+        var previous = HostApplicationServices.WorkingDatabase;
+        HostApplicationServices.WorkingDatabase = database;
+        try
+        {
+            using (var tr = database.TransactionManager.StartTransaction())
+            {
+                var layers = (LayerTable)tr.GetObject(database.LayerTableId, OpenMode.ForWrite);
+                foreach (string name in new[] { "MATERIAL-BOUNDARY", "OPENING-BOUNDARY", "SOURCE-HEIGHT" })
+                { var layer = new LayerTableRecord { Name = name }; layers.Add(layer); tr.AddNewlyCreatedDBObject(layer, true); }
+                var blocks = (BlockTable)tr.GetObject(database.BlockTableId, OpenMode.ForWrite);
+                var model = (BlockTableRecord)tr.GetObject(blocks[BlockTableRecord.ModelSpace], OpenMode.ForWrite);
+                void Add(Entity entity) { model.AppendEntity(entity); tr.AddNewlyCreatedDBObject(entity, true); }
+                void Rect(double x, double width, string layer)
+                {
+                    var poly = new Polyline { Closed = true, Layer = layer };
+                    foreach (var p in new[] { new Point2d(x, 0), new Point2d(x + width, 0), new Point2d(x + width, 200), new Point2d(x, 200) })
+                        poly.AddVertexAt(poly.NumberOfVertices, p, 0, 0, 0);
+                    Add(poly);
+                }
+                foreach (double x in new[] { 0.0, 10000.0, 20000.0 }) { Rect(x, 4200, "MATERIAL-BOUNDARY"); Rect(x + 500, 1000, "OPENING-BOUNDARY"); }
+                Add(new DBText { TextString = "OPEN_H=2170mm", Position = new Point3d(900, 500, 0), Height = 80, Layer = "SOURCE-HEIGHT" });
+                Add(new MText { Contents = "SILL=930mm", Location = new Point3d(900, 800, 0), TextHeight = 80, Layer = "SOURCE-HEIGHT" });
+                var block = new BlockTableRecord { Name = "OPENING-HEIGHT-ATTRIBUTE" };
+                blocks.Add(block); tr.AddNewlyCreatedDBObject(block, true);
+                var definition = new AttributeDefinition { Tag = "OPEN_HEAD", TextString = "HEAD=9999mm", Position = Point3d.Origin, Height = 80, Layer = "0" };
+                block.AppendEntity(definition); tr.AddNewlyCreatedDBObject(definition, true);
+                var insertion = new BlockReference(new Point3d(10900, 500, 0), block.ObjectId) { Layer = "SOURCE-HEIGHT" }; Add(insertion);
+                var attribute = new AttributeReference(); attribute.SetAttributeFromBlock(definition, insertion.BlockTransform);
+                attribute.TextString = "HEAD=2640mm"; insertion.AttributeCollection.AppendAttribute(attribute); tr.AddNewlyCreatedDBObject(attribute, true);
+                var leader = new MLeader(); leader.SetDatabaseDefaults(database); leader.Layer = "SOURCE-HEIGHT"; leader.ContentType = ContentType.MTextContent;
+                using var content = new MText { Contents = "HEAD=2410mm", Location = new Point3d(21700, 700, 0), TextHeight = 80 };
+                leader.MText = content; int index = leader.AddLeaderLine(leader.AddLeader());
+                leader.AddFirstVertex(index, new Point3d(21000, 100, 0)); leader.AddLastVertex(index, new Point3d(21600, 700, 0)); Add(leader);
+                tr.Commit();
+            }
+            database.SaveAs(target, DwgVersion.Current);
+        }
+        finally { HostApplicationServices.WorkingDatabase = previous; }
+        Application.DocumentManager.MdiActiveDocument.Editor.WriteMessage("\nOPENING HEIGHT FIXTURE OK: " + target + "\n");
+    }
+
     [CommandMethod("CREATEANNOTATIONFIXTURE")]
     public void Create()
     {

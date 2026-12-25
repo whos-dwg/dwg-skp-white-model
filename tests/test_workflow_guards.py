@@ -23,7 +23,6 @@ from dwg_semantic.skp_native import Native
 from dwg_semantic.sketchup_live import SketchUpLiveError, install_live_bridge
 
 ROOT=Path(__file__).resolve().parents[1]
-SKILL=Path(os.environ.get("DWG_TEST_SKILL", str(ROOT/"skills/dwg-layered-skp")))
 SYNTHETIC_CONFIRMATION="SYNTHETIC TEST FIXTURE ONLY: approve isolated sample geometry, not a real user/model decision"
 
 
@@ -71,9 +70,9 @@ def make_job(root, *, approve=True, build=False):
     return job,source,selected
 
 
-def test_portable_bundle_runs_doctor_and_json_inspect_from_an_unrelated_cwd(tmp_path):
+def test_portable_bundle_runs_doctor_and_json_inspect_from_an_unrelated_cwd(tmp_path, packaged_skills):
     copied=tmp_path/"moved-skill"
-    shutil.copytree(SKILL,copied,
+    shutil.copytree(Path(os.environ.get("DWG_TEST_SKILL", packaged_skills / "dwg-layered-skp")),copied,
         ignore=shutil.ignore_patterns("__pycache__","*.pyc"))
     unrelated=tmp_path/"arbitrary-cwd"
     unrelated.mkdir()
@@ -99,7 +98,11 @@ def test_portable_bundle_runs_doctor_and_json_inspect_from_an_unrelated_cwd(tmp_
     result=json.loads(inspected.stdout)
     assert result["status"]=="blocked","Missing synthetic heights must not be silently invented"
     assert all((job/name).is_file()for name in ("document.json","classification.json","layers.json","decisions.json",
-        "model.plan.json","review.json","review.md","review.svg","recognition.json"))
+        "model.plan.json","review.json","review.md","review.svg"))
+    # Height preflight stops before rendering recognition files. The portable
+    # engine must still have classified the wall and recorded the decision.
+    assert _read(job/"classification.json")["automatic_plan"]["wall_materials"]
+    assert any(issue["code"] == "height_requires_decision" for issue in result["blockers"])
     assert not list(job.rglob("*.skp"))
     assert not (job/"approval.json").exists()
     before={path.relative_to(job).as_posix():digest_file(path)for path in job.rglob('*')if path.is_file()}
@@ -110,7 +113,9 @@ def test_portable_bundle_runs_doctor_and_json_inspect_from_an_unrelated_cwd(tmp_
     assert before=={path.relative_to(job).as_posix():digest_file(path)for path in job.rglob('*')if path.is_file()}
 
 
-def test_doctor_reports_missing_geometry_cad_sdk_and_native_dependencies_without_hiding_cause():
+def test_doctor_reports_missing_geometry_cad_sdk_and_native_dependencies_without_hiding_cause(monkeypatch):
+    for key in ("DWG_SKP_DOTNET", "DOTNET_ROOT", "DOTNET_ROOT(x64)"):
+        monkeypatch.delenv(key, raising=False)
     real_import=builtins.__import__
     def without_shapely(name,*args,**kwargs):
         if name=="shapely":
@@ -199,6 +204,32 @@ def test_all_emitted_recognition_formats_including_optional_images_are_hash_boun
     assert not (job/"approval.json").exists()
 
 
+@pytest.mark.parametrize("invalid_host", [None, "unknown", "column"])
+def test_selection_attach_component_host_preflight(tmp_path, invalid_host):
+    parent, _, selected = make_job(tmp_path)
+    revised = tmp_path / "selected-opening-job"
+    review = attach_selection_openings_job(parent, revised, selected, height_mm=2100, opening_type="door")
+    assert review["status"] == "ready_for_confirmation", review["blockers"]
+    decisions = _read(revised / "decisions.json")
+    host, = decisions["opening_patches"][0]["host_ids"]
+    assert host.startswith("MATERIAL:")
+    assert len(_read(revised / "model.plan.json")["selection_opening_audit"]) == 1
+    if invalid_host is None:
+        return
+    if invalid_host == "unknown":
+        decisions["opening_patches"][0]["host_ids"] = ["MATERIAL:missing"]
+        _write(revised / "decisions.json", decisions)
+        expected = "opening_host_unknown"
+    else:
+        base = _read(revised / "opening-base-model.plan.json")
+        next(group for group in base["groups"] if group["id"] == host)["category"] = "column"
+        _write(revised / "opening-base-model.plan.json", base)
+        expected = "opening_host_category_invalid"
+    review = review_job(revised)
+    assert review["status"] == "blocked"
+    assert expected in {issue["code"] for issue in review["blockers"]}
+
+
 def test_selection_attach_rejects_a_parent_without_actual_version_approval(tmp_path):
     parent,_,selected=make_job(tmp_path,approve=False)
     with pytest.raises(WorkflowError,match="核定|approval|approved"):
@@ -251,24 +282,34 @@ def test_installer_does_not_create_a_missing_sketchup_installation(tmp_path,monk
         install_live_bridge(bridge,sketchup_version="2021")
     assert not (tmp_path/"empty-appdata").exists()
 
-def test_live_bridge_binds_loopback_and_dispatches_only_narrow_whitelist_without_real_listener():
-    install=Path(os.environ.get("DWG_AUDIT_RUBY_HOME","C:/Program Files/SketchUp/SketchUp 2021"))
-    if not list(install.glob("*ruby*.dll")):
+def test_live_bridge_binds_loopback_and_dispatches_only_narrow_whitelist_without_real_listener(tmp_path):
+    from native_safety.embedded_ruby import DEFAULT_INSTALL, ruby_libraries
+    install=Path(os.environ.get("DWG_AUDIT_RUBY_HOME", DEFAULT_INSTALL))
+    if os.name != "nt" or not ruby_libraries(install):
         pytest.skip("Isolated installed Ruby DLL unavailable; no live application used")
     here=Path(__file__).resolve().parent
     env=os.environ.copy()
+    env["DWG_SKP_SESSION_DIR"]=str(tmp_path / "sessions")
     env["DWG_AUDIT_BRIDGE"]=str(ROOT/"skills/dwg-layered-skp/scripts/sketchup/dwg_live_repair_bridge.rb")
     env["PYTHONIOENCODING"]="utf-8"
     runner=ROOT/"tests/native_safety/embedded_ruby.py"
     process=subprocess.run([sys.executable,str(runner),str(here/"ruby_dispatch_guard.rb")],
         cwd=here,env=env,capture_output=True,text=True,encoding="utf-8",timeout=30)
     assert process.returncode==0,process.stdout+process.stderr
+    assert not list((tmp_path / "sessions").iterdir())
     result=json.loads(next(line for line in process.stdout.splitlines()if line.startswith('{')))
     assert result["bind"]==["127.0.0.1",51236]
-    for name in ("health","inspect_white_model","apply_live_repair"):
-        assert result["results"][name]["ok"]is True
-    for name in ("eval","ruby","execute_script","run_script","save","save_as","delete_all"):
-        row=result["results"][name]
+    protected=("inspect_white_model","apply_live_repair")
+    forbidden=("eval","ruby","execute_script","run_script","save","save_as","delete_all")
+    anonymous=result["results"]["anonymous"]
+    assert anonymous["health"]["ok"] is True
+    for name in protected + forbidden:
+        assert anonymous[name]=={"ok":False,"code":"UNAUTHORIZED","socket_closed":True}
+    authenticated=result["results"]["authenticated"]
+    for name in ("health", *protected):
+        assert authenticated[name]["ok"] is True
+    for name in forbidden:
+        row=authenticated[name]
         assert row=={"ok":False,"code":"UNSUPPORTED_OPERATION","socket_closed":True}
     assert result["forbidden_script_executed"]is False
     assert result["root_rules"]["one"]=={"accepted":True}

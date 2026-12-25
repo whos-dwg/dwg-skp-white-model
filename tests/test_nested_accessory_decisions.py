@@ -5,6 +5,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
+from dwg_semantic import default_rules_path
 from dwg_semantic.classifier import classify_document, load_rules
 from dwg_semantic.modeling import prepare_model
 from dwg_semantic.pipeline import _read, _write, digest_file, inventory_layers, review_job
@@ -21,7 +22,7 @@ class NestedAccessoryDecisionTests(unittest.TestCase):
         self.document["entities"].append({"entity_id": "source:wall", "handle": "W", "type": "LWPOLYLINE",
                                          "owner_block": "*Model_Space", "layer": "Walls", "source_file": "source.dwg", "closed": True,
                                          "vertices": [{"x": 5000, "y": 0}, {"x": 6000, "y": 0}, {"x": 6000, "y": 200}, {"x": 5000, "y": 200}]})
-        self.rules = load_rules(ROOT / "config/default_rules.json")
+        self.rules = load_rules(default_rules_path())
         self.classification = classify_document(self.document, self.rules)
         self.decisions = {"default_height_mm": 3950,
                           "layer_mapping": {METAL: {"category": "reference"}, "area": {"category": "reference"},

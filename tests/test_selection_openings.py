@@ -1,6 +1,6 @@
-import tempfile
 import unittest
-from pathlib import Path
+
+import pytest
 
 from dwg_semantic.modeling import apply_selection_opening_patches
 from dwg_semantic.selection_openings import SelectionOpeningError, propose_selection_openings
@@ -28,11 +28,12 @@ def wall(identity="wall-1"):
 
 
 class SelectionOpeningsTests(unittest.TestCase):
+    @pytest.fixture(autouse=True)
+    def work_directory(self, tmp_path):
+        self.directory = tmp_path
+
     def setUp(self):
-        workspace_temp = Path("work/test-selection-openings").resolve()
-        workspace_temp.mkdir(parents=True, exist_ok=True)
-        self.directory = tempfile.TemporaryDirectory(dir=workspace_temp)
-        self.source = Path(self.directory.name) / "source.dwg"
+        self.source = self.directory / "source.dwg"
         self.source.write_bytes(b"fixture")
         self.document = {
             "intake": {
@@ -54,9 +55,6 @@ class SelectionOpeningsTests(unittest.TestCase):
         self.plan = {"schema": "dwg-skp-model-v2", "units": "mm", "groups": [wall()],
                      "references": [], "blockers": [], "warnings": [], "excluded": [],
                      "tag_mapping": [], "opening_audit": []}
-
-    def tearDown(self):
-        self.directory.cleanup()
 
     def selection(self, *, two=False):
         objects = [{
@@ -128,14 +126,14 @@ class SelectionOpeningsTests(unittest.TestCase):
 
     def test_rejects_selection_from_another_drawing(self):
         selection = self.selection()
-        selection["document"]["path"] = str(Path(self.directory.name) / "other.dwg")
+        selection["document"]["path"] = str(self.directory / "other.dwg")
         with self.assertRaisesRegex(SelectionOpeningError, "不是這個白模"):
             propose_selection_openings(self.document, self.plan, selection, height_mm=2100)
 
     def test_same_root_handle_in_another_source_is_not_attached(self):
         self.document["resolved_instances"].append({
             "type": "LINE", "source_handle": "LEAF", "entity_id": "xref:D1:LEAF",
-            "source_file": str(Path(self.directory.name) / "xref.dwg"),
+            "source_file": str(self.directory / "xref.dwg"),
             "instance_path": "D1/NESTED", "layer": "XREF-DOOR",
         })
         proposal = propose_selection_openings(self.document, self.plan, self.selection(), height_mm=2100)
